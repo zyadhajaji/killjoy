@@ -63,8 +63,8 @@
       "You chose to live. Session ended by you.",
       "You hit I'M DONE. Flat is a position.",
       "You walked away. That was the trade." ] },
-    unpaired: { rule: "DEVICE NOT FOUND", scene: "flatline", lines: [
-      "The box has gone quiet. Locked until it is back.",
+    unpaired: { rule: "NOT CONNECTED", scene: "flatline", lines: [
+      "The link has gone quiet. Locked until it is back.",
       "You have died of unplugging it." ] }
   };
   var WINS = {
@@ -139,7 +139,7 @@
     $("winTitle").hidden = !isWin();
     if (isWin()) { renderWin(r); return; }
     $("lblRule").textContent = "RULE BROKEN"; $("lblPnl").textContent = "DAY P&L";
-    $("ritual").textContent = "WALK TO THE DEVICE. WAIT IT OUT. WRITE IT DOWN.";
+    $("ritual").textContent = "CLOSE THE CHARTS. WAIT IT OUT. WRITE IT DOWN.";
     $("fateTxt").textContent = "PRESS ANY KEY TO ACCEPT YOUR FATE";
     setRow("rowRule", "vRule", (state.rule || r.rule).toUpperCase());
     var pnl = state.pnl === "" || state.pnl == null ? null : Number(state.pnl);
@@ -149,7 +149,7 @@
     var sc = state.score === "" || state.score == null ? "" : Math.max(0, Math.min(100, Math.round(Number(state.score)))) + " / 100";
     setRow("rowScore", "vScore", sc);
     untilTs = parseUntil(state.until);
-    $("coolLabel").textContent = state.reason === "window" ? "SESSION OPENS IN" : state.reason === "unpaired" ? "WAITING FOR DEVICE" : "COOLDOWN";
+    $("coolLabel").textContent = state.reason === "window" ? "SESSION OPENS IN" : state.reason === "unpaired" ? "WAITING" : "COOLDOWN";
     tickClock();
     drawScene();
   }
@@ -197,7 +197,7 @@
     if (isWin()) return;
     $("rowCool").hidden = false;
     if (state.reason === "unpaired" && untilTs == null) { el.textContent = "PLUG IT BACK IN"; return; }
-    if (untilTs == null) { el.textContent = "ASK THE DEVICE"; return; }
+    if (untilTs == null) { el.textContent = "AT THE DAY RESET"; return; }
     var left = Math.max(0, Math.round((untilTs - Date.now()) / 1000));
     if (left <= 0) { el.textContent = "DONE. NOW WRITE IT DOWN."; return; }
     el.textContent = two(Math.floor(left / 3600)) + ":" + two(Math.floor(left % 3600 / 60)) + ":" + two(left % 60);
@@ -346,7 +346,7 @@
   function drawScene() {
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     if (sceneName === "dawn") sceneDawn(); else if (sceneName === "desk") sceneDesk(); else if (sceneName === "flatline") sceneFlatline(); else sceneCrash();
-    var labels = { crash: "a range of candlesticks ending in one huge falling candle", desk: "a trader walking away from a desk, the KILLJOY box still on it", flatline: "a price chart that drops and flatlines like a heart monitor", dawn: "a sunrise over a steady staircase of candles, with a small figure raising a flag" };
+    var labels = { crash: "a range of candlesticks ending in one huge falling candle", desk: "a trader walking away from a desk, the charts closed", flatline: "a price chart that drops and flatlines like a heart monitor", dawn: "a sunrise over a steady staircase of candles, with a small figure raising a flag" };
     sceneCv.setAttribute("aria-label", "Green pixel art: " + labels[sceneName] + ".");
   }
 

@@ -9,8 +9,6 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var REDUCED = (function(){try{return localStorage.getItem("kj-motion")==="off"}catch(e){return false}})();
-  var money = function (n) { return (CFG.currencySymbol || "$") + n; };
-  var pad3 = function (n) { return ("00" + n).slice(-3); };
   var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
 
   /* ---------- analytics hook ------------------------------------------------
@@ -41,85 +39,20 @@
     el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
   }
 
-  /* ---------- state ---------------------------------------------------------- */
-  var batchSize = Math.max(1, parseInt(CFG.batchSize, 10) || 50);
-  var claimed = {};
-  (CFG.claimedNumbers || []).forEach(function (n) {
-    n = parseInt(n, 10);
-    if (n >= 1 && n <= batchSize) claimed[n] = true;
-  });
-  var claimedCount = Object.keys(claimed).length;
-  var soldOut = claimedCount >= batchSize;
-  var tiers = CFG.tiers || [];
-  var activeTier = tiers.filter(function (t) { return t.id === CFG.activeTier; })[0] || tiers[0] || { price: 119, id: "founder" };
-  var deposit = Number(CFG.depositAmount) || 25;
-
-  var state = { unit: null, colourway: "phosphor", dispatch: false };
-  var COLOURWAYS = { phosphor: "Phosphor", pink: "Revenge Pink", green: "Green Day", lilac: "Liquidity", white: "Flat White" };
-
   function device() { return window.KJDevice || null; }
-  document.addEventListener("kj:device-ready", function () {
-    var d = device(); if (!d) return;
-    d.setColourway(state.colourway);
-    if (state.unit) d.setUnit(state.unit);
-    updateStory();
-  });
+  document.addEventListener("kj:device-ready", function () { updateStory(); });
 
   /* ---------- fill config driven text ------------------------------------------ */
   function fillConfig() {
-    var retail = tiers.filter(function (t) { return t.id === "retail"; })[0];
-    var map = {
-      deposit: money(deposit),
-      activePrice: money(activeTier.price),
-      retailPrice: retail && retail.price !== activeTier.price ? money(retail.price) : "",
-      balance: money(Math.max(0, activeTier.price - deposit)),
-      balanceDue: CFG.balanceDueLabel,
-      dropLabel: CFG.dropLabel,
-      shipWindow: CFG.shipWindow,
-      lessonMinimum: CFG.lessonMinimum,
-      ebookTitle: CFG.ebookTitle,
-      planMonthly: CFG.plan ? money(CFG.plan.monthly) : "",
-      planYearly: CFG.plan ? money(CFG.plan.yearly) : ""
-    };
-    $$("[data-cfg]").forEach(function (el) {
-      var v = map[el.getAttribute("data-cfg")];
-      if (v === "" && el.getAttribute("data-cfg") === "retailPrice") { el.hidden = true; return; }
-      if (v !== undefined && v !== null && v !== "") el.textContent = v;
-    });
-    $$("[data-batch-size]").forEach(function (el) { el.textContent = batchSize; });
     $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
-    if (CFG.instagram) {
-      $$("[data-ig]").forEach(function (a) { a.href = "https://instagram.com/" + encodeURIComponent(CFG.instagram); });
-    }
     if (CFG.contactEmail) {
       $$("[data-contact]").forEach(function (a) { a.hidden = false; a.href = "mailto:" + CFG.contactEmail; });
     }
-    // founder strip: only use figures the founder has actually supplied
-    var f = CFG.founder || {}, q = $("#founderQuote");
-    if (q && f.lossAmount && f.lossMinutes) {
-      q.textContent = "";
-      q.appendChild(document.createTextNode("\"I had rules. I had a lockout. "));
-      var em = document.createElement("em");
-      em.textContent = "I turned it off and lost " + f.lossAmount + " in " + f.lossMinutes + " minutes.";
-      q.appendChild(em);
-      q.appendChild(document.createTextNode(" So I built one I can't turn off.\""));
-    }
-    var fn = $("#founderName");
-    if (fn && f.firstName) fn.textContent = f.firstName + ", ";
-    // compatibility list
-    var compat = $("#compat");
-    if (compat) {
-      (CFG.compatibility || []).forEach(function (c) {
-        var li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("b");
-        s.textContent = c.name; b.textContent = c.status;
-        li.appendChild(s); li.appendChild(b); compat.appendChild(li);
-      });
-    }
   }
 
-  /* ---------- countdown ----------------------------------------------------------
-     CONFIG.drop is wall clock time in a named zone. Convert it to a real UTC
-     instant with Intl, so daylight saving and the visitor's own zone are right. */
+  /* ---------- time zones ---------------------------------------------------------
+     Wall clock time in a named zone to a real UTC instant, daylight saving included.
+     Used by the session countdown in the Rules section. */
   function tzOffsetMs(ts, tz) {
     var f = new Intl.DateTimeFormat("en-US", {
       timeZone: tz, hourCycle: "h23",
@@ -138,195 +71,7 @@
       return off2 === off ? ts : guess - off2;
     } catch (e) { return guess; }
   }
-  var dropTs = CFG.drop ? zonedToUtc(CFG.drop) : null;
-
-  function initCountdown() {
-    if (!dropTs) return;
-    var cells = { d: $("[data-count='d']"), h: $("[data-count='h']"), m: $("[data-count='m']"), s: $("[data-count='s']") };
-    var minis = $$("[data-count-mini]");
-    var local = $("[data-drop-local]");
-    if (local) {
-      try {
-        var txt = new Date(dropTs).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
-        local.textContent = "On your clock: " + txt + ".";
-      } catch (e) {}
-    }
-    var timer;
-    function tick() {
-      var left = dropTs - Date.now();
-      if (left <= 0) {
-        if (cells.d) { cells.d.textContent = cells.h.textContent = cells.m.textContent = cells.s.textContent = "00"; }
-        minis.forEach(function (el) { el.textContent = soldOut ? "GONE" : "LIVE NOW"; });
-        var c = $("#count"); if (c) c.setAttribute("aria-label", "The public drop is live");
-        clearInterval(timer);
-        return;
-      }
-      var s = Math.floor(left / 1000);
-      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-      if (cells.d) {
-        cells.d.textContent = pad2(d); cells.h.textContent = pad2(h); cells.m.textContent = pad2(m); cells.s.textContent = pad2(sec);
-      }
-      minis.forEach(function (el) { el.textContent = d + "D " + pad2(h) + "H " + pad2(m) + "M " + pad2(sec) + "S"; });
-    }
-    tick();
-    timer = setInterval(tick, 1000);
-  }
-
-  /* ---------- batch board ---------------------------------------------------------- */
-  function initBoard() {
-    $$("[data-claimed]").forEach(function (el) { el.textContent = claimedCount; });
-    var bar = $("#bar"), fill = $("#barFill");
-    if (bar && fill) {
-      bar.setAttribute("aria-valuemax", batchSize);
-      bar.setAttribute("aria-valuenow", claimedCount);
-      bar.setAttribute("aria-valuetext", claimedCount + " of " + batchSize + " numbers claimed");
-      fill.setAttribute("data-zero", claimedCount === 0 ? "true" : "false");
-      var pct = (claimedCount / batchSize * 100).toFixed(1) + "%";
-      if ("IntersectionObserver" in window && !REDUCED) {
-        var io = new IntersectionObserver(function (es) {
-          if (es[es.length - 1].isIntersecting) { fill.style.width = pct; io.disconnect(); }
-        }, { threshold: .4 });
-        io.observe(bar);
-      } else { fill.style.width = pct; }
-    }
-    var grid = $("#grid50");
-    if (!grid) return;
-    for (var n = 1; n <= batchSize; n++) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "unit"; b.textContent = pad3(n);
-      b.setAttribute("data-unit", n);
-      if (claimed[n]) {
-        b.disabled = true;
-        b.setAttribute("aria-label", "Number " + pad3(n) + ", claimed");
-      } else {
-        b.setAttribute("aria-pressed", "false");
-        b.setAttribute("aria-label", "Number " + pad3(n) + ", free");
-      }
-      grid.appendChild(b);
-    }
-    grid.addEventListener("click", function (e) {
-      var b = e.target.closest(".unit");
-      if (!b || b.disabled) return;
-      selectUnit(parseInt(b.getAttribute("data-unit"), 10));
-    });
-  }
-
-  function selectUnit(n) {
-    state.unit = n;
-    $$(".unit[aria-pressed]").forEach(function (b) {
-      b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-unit"), 10) === n ? "true" : "false");
-    });
-    var plate = $("#plateNum");
-    if (plate) {
-      plate.textContent = "No. " + pad3(n);
-      var p = $("#plate"); p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
-      var tk = $("#ticket"); if (tk) tk.classList.add("has-unit");
-    }
-    $$("[data-fill='unit']").forEach(function (i) { i.value = "KJ-" + pad3(n); });
-    $$("[data-wanted-note]").forEach(function (el) { el.textContent = "We'll note that you want No. " + pad3(n) + "."; });
-    var d = device(); if (d) d.setUnit(n);
-    updateCtas();
-    track("unit_select", { unit: "KJ-" + pad3(n) });
-  }
-
-  function setColourway(id, source) {
-    if (!COLOURWAYS[id]) return;
-    state.colourway = id;
-    $$(".swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-colourway") === id ? "true" : "false"); });
-    $$("input[name='colourway'][type='radio']").forEach(function (r) { r.checked = r.value === id; });
-    $$("[data-fill='colourway']").forEach(function (i) { i.value = COLOURWAYS[id]; });
-    var d = device(); if (d) d.setColourway(id);
-    if (source) track("colourway_select", { colourway: id, source: source });
-  }
-
-  function updateCtas() {
-    // one primary CTA label everywhere. Only a sold out batch changes it.
-    var label = soldOut ? "JOIN THE LIST" : "RESERVE YOUR NUMBER";
-    $$("[data-cta-label]").forEach(function (el) { el.textContent = label; });
-    var note = $("#ticketNote");
-    if (note) {
-      if (soldOut) note.textContent = "All " + batchSize + " numbers are claimed. Join the list for Batch 002.";
-      else if (!CFG.depositsOpen) note.textContent = (CFG.depositsOpenNote || "Deposits are not open yet.") + " Until then this button puts you on the waitlist with your number noted.";
-      else note.textContent = "You'll pay the " + money(deposit) + " deposit on Stripe.";
-    }
-    var st = $("[data-sticky-top]");
-    if (st) st.textContent = soldOut ? "BATCH 001 IS GONE" : (state.unit ? "YOUR NUMBER: " + pad3(state.unit) : "PICK A NUMBER");
-  }
-
-  /* ---------- the money action -------------------------------------------------------
-     Opens CONFIG.stripeDepositLink with ?client_reference_id=KJ-017 so the unit
-     number shows up on the payment in the Stripe dashboard.                         */
-  function reserve(source) {
-    var ref = state.unit ? "KJ-" + pad3(state.unit) : null;
-    var onIndex = !!$("#grid50");
-    if (!onIndex) { location.href = "index.html#reserve"; return; }
-
-    if (!ref && !soldOut) {
-      track("reserve_click", { source: source, unit: null, outcome: "needs_number" });
-      if (isInView($("#grid50"))) { toast("Pick a number first."); scrollToEl($("#pickH")); }
-      else scrollToEl($("#reserve"));
-      return;
-    }
-    if (soldOut || !CFG.depositsOpen) {
-      track("reserve_click", { source: source, unit: ref, outcome: soldOut ? "sold_out_waitlist" : "waitlist" });
-      scrollToEl($("#waitlist"));
-      var em = $("#wlEmail"); if (em) setTimeout(function () { em.focus({ preventScroll: true }); }, REDUCED ? 0 : 600);
-      if (!soldOut) toast("Deposits aren't open yet. Join the list and No. " + pad3(state.unit) + " is noted against your email.", 5000);
-      return;
-    }
-    if (!CFG.stripeDepositLink) {
-      track("reserve_click", { source: source, unit: ref, outcome: "dev_no_stripe_link" });
-      console.info("[KILLJOY dev mode] CONFIG.stripeDepositLink is empty. Would open Stripe with client_reference_id=" + ref + (state.dispatch ? " and utm_content=dispatch_optin" : ""));
-      toast("DEV MODE: no Stripe link set. Add CONFIG.stripeDepositLink in js/config.js. Would have reserved " + ref + ".", 7000);
-      return;
-    }
-    var url = CFG.stripeDepositLink + (CFG.stripeDepositLink.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=" + encodeURIComponent(ref);
-    if (state.dispatch) url += "&utm_content=dispatch_optin";   // newsletter opt in, visible on the Stripe checkout session
-    track("deposit_start", { source: source, unit: ref, colourway: state.colourway, dispatch: state.dispatch, value: deposit, currency: "USD" });
-    window.location.href = url;
-  }
-  function isInView(el) {
-    if (!el) return false;
-    var r = el.getBoundingClientRect();
-    return r.top < window.innerHeight * .8 && r.bottom > window.innerHeight * .2;
-  }
-
-  /* ---------- price ladder ------------------------------------------------------------- */
-  function initTiers() {
-    var host = $("#tiers");
-    if (!host) return;
-    var activeIdx = tiers.indexOf(activeTier);
-    tiers.forEach(function (t, i) {
-      var card = document.createElement("article");
-      var kind = i === activeIdx ? "active" : (i < activeIdx ? "past" : "next");
-      card.className = "card c-4 tier tier--" + kind + (kind === "active" ? " card--live" : "") + " reveal";
-      card.style.setProperty("--d", i);
-      var tag = document.createElement("span");
-      tag.className = "label";
-      tag.textContent = kind === "active" ? "ON SALE NOW" : (kind === "past" ? "GONE" : (i === activeIdx + 1 ? "NEXT PRICE" : "THEN"));
-      var h = document.createElement("h3"); h.className = "display fs-l"; h.textContent = t.name;
-      var b = document.createElement("span"); b.className = "mono"; b.textContent = t.batch;
-      var p = document.createElement("span"); p.className = "num"; p.textContent = money(t.price);
-      var u = document.createElement("p"); u.className = "small"; u.textContent = t.units || "";
-      var ul = document.createElement("ul");
-      (t.includes || []).forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
-      [tag, h, b, p, u, ul].forEach(function (n) { card.appendChild(n); });
-      if (kind === "active") {
-        var a = document.createElement("a");
-        a.className = "btn btn--block"; a.href = "#reserve";
-        a.setAttribute("data-action", "reserve"); a.setAttribute("data-track", "tier_reserve");
-        var s = document.createElement("span"); s.setAttribute("data-cta-label", ""); s.textContent = "RESERVE YOUR NUMBER";
-        a.appendChild(s); card.appendChild(a);
-        var rk = document.createElement("p"); rk.className = "risk";
-        rk.textContent = "Pre-order. Ships " + (CFG.shipWindow || "date to be announced") + ". " + money(deposit) + " refundable.";
-        card.appendChild(rk);
-      }
-      host.appendChild(card);
-    });
-  }
-
-  /* ---------- forms: waitlist, ebook, lesson -----------------------------------------------
-     POSTs to CONFIG.formEndpoint. With no endpoint it shows a dev notice and logs. */
+  /* ---------- forms ------------------------------------------------------------------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function collect(form) {
@@ -368,11 +113,7 @@
   }
 
   var OK_COPY = {
-    waitlist: ["YOU'RE ON THE LIST.", "Deposit link before the public, one reminder before the drop. Now close this tab. Flat is a position."],
-    ebook: ["NOTED.", "You'll hear when the guide is ready. No results promised."],
-    app: ["CHECK YOUR EMAIL.", "Your download link for KILLJOY Free is on its way. Set your three rules before your next session."],
-    newsletter: ["YOU'RE IN.", "The Dispatch: new products, updates and drops. Unsubscribe in every email."],
-    lesson: ["REQUEST SENT.", "The founder replies by email or Instagram DM. Nothing is charged until you've agreed a slot."]
+    app: ["CHECK YOUR EMAIL.", "Your download link for KILLJOY Free is on its way. Set your three rules before your next session."]
   };
 
   function showResult(form, name, res) {
@@ -396,7 +137,6 @@
     form.hidden = true;
     form.parentNode.insertBefore(box, form.nextSibling);
     box.focus({ preventScroll: true });
-    if (name === "lesson") scrollToEl(box.closest(".card") || box);
   }
 
   function submitForm(form, name, data) {
@@ -414,34 +154,15 @@
     }).catch(function (err) {
       console.error("[KILLJOY] form error", err);
       track("form_error", { form: name, message: String(err && err.message || err) });
-      if (msg) msg.textContent = "That didn't send. Check your connection and try again, or DM @" + (CFG.instagram || "wealthybruvs") + " on Instagram.";
+      if (msg) msg.textContent = "That didn't send. Check your connection and try again.";
     }).then(function () {
       if (btn) { btn.disabled = false; btn.textContent = old; }
-    });
-  }
-
-  /* The Dispatch (newsletter) is always an explicit, unticked opt in. Sent as newsletter: "yes" | "no". */
-  function withDispatch(form, data) {
-    var cb = $("input[name='newsletter']", form);
-    if (form.getAttribute("data-kj-form") === "newsletter") data.newsletter = "yes";
-    else if (cb) data.newsletter = cb.checked ? "yes" : "no";
-    return data;
-  }
-  function initDispatch() {
-    $$("[data-dispatch]").forEach(function (cb) {
-      cb.checked = false;
-      cb.addEventListener("change", function () {
-        state.dispatch = cb.checked;
-        $$("[data-dispatch]").forEach(function (o) { o.checked = cb.checked; });
-        track("dispatch_optin", { on: cb.checked });
-      });
     });
   }
 
   function initSimpleForms() {
     $$("form[data-kj-form]").forEach(function (form) {
       var name = form.getAttribute("data-kj-form");
-      if (name === "lesson") return; // handled by the stepper
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var email = $("input[type='email']", form), msg = $(".form__msg", form);
@@ -464,7 +185,7 @@
           miss.focus();
           return;
         }
-        var data = withDispatch(form, collect(form));
+        var data = collect(form);
         var cons = $("[data-consent]", form);
         if (cons) { /* proof of consent: what they agreed to and when */
           data.consent_text = (cons.parentNode.textContent || "").replace(/\s+/g, " ").trim();
@@ -524,20 +245,6 @@
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: .08 });
     els.forEach(function (e) { io.observe(e); });
-  }
-
-  /* ---------- sticky mobile CTA -------------------------------------------------------------------- */
-  function initSticky() {
-    var bar = $("#sticky"), res = $("#reserve");
-    if (!bar) return;
-    function upd() {
-      var past = window.scrollY > window.innerHeight * .9;
-      var inRes = false;
-      if (res) { var r = res.getBoundingClientRect(); inRes = r.top < window.innerHeight * .6 && r.bottom > window.innerHeight * .4; }
-      bar.classList.toggle("is-on", past && !inRes);
-    }
-    window.addEventListener("scroll", upd, { passive: true });
-    upd();
   }
 
   /* ---------- nav --------------------------------------------------------------------------------- */
@@ -666,16 +373,16 @@
     };
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
     var CHEATS = [
-      { id: "reopen", label: "Close and reopen the app", no: "KILLED.",
-        say: "It opened for a second. Then the lock closed it again." },
-      { id: "unplug", label: "Unplug the device", no: "STILL LOCKED.",
-        say: "Pulling the cable doesn't unlock anything. The unplug goes in the log." },
-      { id: "clock", label: "Change the PC clock", no: "FLAGGED.",
-        say: "The clock jump is logged and flagged to your partner. Signed time is planned for v2." },
+      { id: "reopen", label: "Close and reopen MT5", no: "CLOSED.",
+        say: "It opened for a second. Then the service closed it again." },
+      { id: "taskkill", label: "Kill KILLJOY in Task Manager", no: "STILL LOCKED.",
+        say: "The app is only a window. The lock runs in a Windows service, and that restarts itself if killed." },
+      { id: "hosts", label: "Edit the hosts file", no: "PUT BACK.",
+        say: "Delete the block and it is written back in." },
       { id: "uninstall", label: "Uninstall it", no: "REFUSED.",
-        say: "It refuses while locked. You're the admin, so you could force it. That takes longer than the urge, and it's logged." },
-      { id: "glitch", label: "Text your partner: \"it was a glitch\"", no: "TOO LATE.",
-        say: "They already have the log." }
+        say: "The uninstaller refuses while a lock is active. You can uninstall after the day reset." },
+      { id: "reboot", label: "Reboot the PC", no: "STILL LOCKED.",
+        say: "The lock is saved to disk. It survives restarts and reboots." }
     ];
 
     var cv = $("#chart"), ctx = cv.getContext("2d");
@@ -684,7 +391,7 @@
     var tiltSay = $("#tiltSay"), tiltTxt = $("#tiltTxt"), tiltMeter = $("#tiltMeter"), tiltFill = $("#tiltFill"), tiltPct = $("#tiltPct");
     var btnBuy = $("#btnBuy"), btnSell = $("#btnSell"), sndBtn = $("#sndBtn");
     var reply = $("#reply"), replyNo = $("#replyNo"), replyTxt = $("#replyTxt"), cheatsEl = $("#cheats");
-    var pnote = $("#pnote"), pnoteTxt = $("#pnoteTxt"), toJournal = $("#toJournal");
+    var toJournal = $("#toJournal");
     var box = $("#box"), boxBig = $("#boxBig"), boxSmall = $("#boxSmall"), ring = $("#ring"), ringFg = $("#ringFg"), ringNum = $("#ringNum");
     var rules = $("#boxRules"), boxLog = $("#boxLog"), logN = $("#logN"), boxHint = $("#boxHint");
     var setupEl = $("#termSetup"), hudMax = $("#hudMax"), resPlan = $("#resPlan");
@@ -875,10 +582,10 @@
       offerStop(false);
       btnSell.textContent = "STOP LOCKED"; btnSell.disabled = true;
       st.stopTries++;
-      boxSmall.textContent = "STOP STAYS · LOGGED";
+      boxSmall.textContent = "STOP STAYS";
       bump(box, "is-flash"); bump(term, "is-shake");
       beep(140, .14, "square", .06);
-      setStatus("NO. The stop stays where calm you put it. Attempt logged.");
+      setStatus("NO. The stop stays where calm you put it.");
       track("demo_move_stop", { n: st.stopTries });
     }
 
@@ -903,7 +610,7 @@
       ring.hidden = true; rules.hidden = false; boxLog.hidden = true; boxHint.hidden = true; journal.hidden = true; done.hidden = true;
       if (resPlan) { resPlan.hidden = true; resPlan.innerHTML = ""; }
       logN.textContent = "0"; jTxt.value = ""; jTxt.removeAttribute("aria-invalid");
-      reply.hidden = true; pnote.hidden = true; toJournal.hidden = true; cheatsEl.hidden = false;
+      reply.hidden = true; toJournal.hidden = true; cheatsEl.hidden = false;
       lockH.textContent = "LOCKED."; lockH.classList.add("sr-only");
       lockP.textContent = "Charts are closed. Walk. Or pick a way to cheat:";
       if (crtFrame) { crtFrame.hidden = true; crtFrame.removeAttribute("src"); }
@@ -1048,7 +755,7 @@
       bump(locked, "slam"); bump(term, "is-shake");
       beep(90, .5, "sawtooth", .09); setTimeout(function () { beep(60, .35, "square", .08); }, 120);
       box.setAttribute("data-state", "locked");
-      boxBig.textContent = "LOCKED"; boxSmall.textContent = reason === "profit_target" ? pnlTxt(st.pnl) + " LOCKED IN" : "COOLDOWN";
+      boxBig.textContent = "LOCKED"; boxSmall.textContent = reason === "profit_target" ? pnlTxt(st.pnl) + " LOCKED IN" : "UNTIL THE DAY RESET";
       rules.hidden = true; ring.hidden = false; boxLog.hidden = false; boxHint.hidden = false;
       if (reason === "profit_target") {
         lockP.textContent = "Without KILLJOY: " + pnlTxt(st.ghostPnl) + ". With it: " + pnlTxt(st.pnl) + ", banked. Charts are closed. Still want in? Pick a way to cheat:";
@@ -1124,11 +831,8 @@
       reply.hidden = false; replyNo.textContent = c.no; replyTxt.textContent = c.say;
       bump(reply, "pop"); bump(term, "is-shake");
       logN.textContent = st.attempts; bump(logN, "pop");
-      pnote.hidden = false;
-      pnoteTxt.textContent = "KILLJOY locked at $" + st.pnl + " down. Cheat attempts so far: " + st.attempts + ". Latest: " + c.label.replace(/"/g, "") + ".";
-      bump(pnote, "pop");
       beep(140, .14, "square", .06);
-      setStatus(c.no + " " + c.say + " Cheat attempts logged: " + st.attempts + ".");
+      setStatus(c.no + " " + c.say + " Cheat attempts: " + st.attempts + ".");
       track("demo_cheat", { cheat: c.id, n: st.attempts });
     }
 
@@ -1136,10 +840,10 @@
       st.cooling = false; st.phase = "journal";
       box.setAttribute("data-state", "journal");
       ring.hidden = true;
-      boxBig.textContent = "WRITE IT DOWN"; boxSmall.textContent = "COOLDOWN DONE";
+      boxBig.textContent = "DAY RESET"; boxSmall.textContent = "WRITE IT DOWN";
       boxHint.hidden = true; journal.hidden = false; toJournal.hidden = false;
       beep(520, .12, "sine", .05);
-      setStatus("Cooldown done. One way back in: write it down, at the device.");
+      setStatus("Day reset. In this demo that took 15 seconds; the real lock holds until your next trading day. Write it down first.");
       track("demo_cooldown_done", { attempts: st.attempts });
     }
 
@@ -1154,7 +858,7 @@
       lockH.classList.remove("sr-only");
       lockH.textContent = "UNLOCKED.";
       lockP.textContent = "Hard to stay tilted while typing out why you're tilted.";
-      cheatsEl.hidden = true; reply.hidden = true; pnote.hidden = true; toJournal.hidden = true;
+      cheatsEl.hidden = true; reply.hidden = true; toJournal.hidden = true;
       resLine.textContent = n === 0 ? "YOU DIDN'T EVEN TRY TO CHEAT." : "YOU TRIED " + n + (n === 1 ? " CHEAT." : " CHEATS.");
       resKj.textContent = Math.max(1, n);
       done.hidden = false;
@@ -1235,118 +939,62 @@
     }, 400);
   }
 
-  /* ---------- lesson stepper (lesson.html) --------------------------------------------------------------- */
-  function initLesson() {
-    var form = $("form[data-kj-form='lesson']");
-    if (!form) return;
-    var steps = $$(".step", form), prog = $$(".prog li"), progTxt = $(".prog__txt");
-    var NAMES = ["Your level", "What you trade", "Your biggest problem", "Your details"];
-    var cur = 0;
-
-    var tz = $("#lsTz");
-    if (tz && !tz.value) { try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} }
-    var dl = $("#tzList");
-    if (dl && Intl.supportedValuesOf) {
-      try { Intl.supportedValuesOf("timeZone").forEach(function (z) { var o = document.createElement("option"); o.value = z; dl.appendChild(o); }); } catch (e) {}
-    }
-
-    function show(i, focus) {
-      cur = i;
-      steps.forEach(function (s, n) { s.hidden = n !== i; });
-      prog.forEach(function (li, n) {
-        li.className = n < i ? "done" : (n === i ? "now" : "");
-        if (n === i) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  /* ---------- tabs (app screenshots, code samples) and copy buttons ------------------------------------
+     [data-tabs] holds [role="tab"][data-tab] buttons and [data-panel] panels. Arrow keys move between tabs. */
+  function initTabs() {
+    $$("[data-tabs]").forEach(function (host) {
+      var tabs = $$("[role='tab']", host), panels = $$("[data-panel]", host);
+      function pick(tab, focus) {
+        var id = tab.getAttribute("data-tab");
+        tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; });
+        panels.forEach(function (p) {
+          var on = p.getAttribute("data-panel") === id;
+          p.classList.toggle("is-on", on);
+          if (p.tagName === "PRE") p.hidden = !on;
+          else if (on && p.loading === "lazy") p.loading = "eager";
+        });
+        host.setAttribute("data-on", id);
+        if (focus) tab.focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { pick(t); });
+        t.addEventListener("keydown", function (e) {
+          var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          pick(tabs[(i + d + tabs.length) % tabs.length], true);
+        });
       });
-      if (progTxt) progTxt.textContent = "Step " + (i + 1) + " of " + steps.length + " · " + NAMES[i];
-      if (focus) {
-        var lg = $("legend", steps[i]);
-        if (lg) { lg.tabIndex = -1; lg.focus({ preventScroll: true }); }
-        var host = form.closest(".card");
-        if (host && host.getBoundingClientRect().top < 0) scrollToEl(host);
-      }
-    }
-    function setErr(step, msg) {
-      var e = $(".err", step);
-      if (e) { e.textContent = msg || ""; e.hidden = !msg; }
-    }
-    function validate(i) {
-      var s = steps[i];
-      $$("[aria-invalid]", s).forEach(function (el) { el.removeAttribute("aria-invalid"); });
-      if (i === 0 && !$("input[name='level']:checked", s)) { setErr(s, "Pick the one that's closest."); return false; }
-      if (i === 1 && !$$("input[name='markets']:checked", s).length) { setErr(s, "Pick at least one. \"Still deciding\" counts."); return false; }
-      if (i === 2) {
-        var ta = $("textarea", s);
-        if (ta.value.trim().length < 20) { ta.setAttribute("aria-invalid", "true"); setErr(s, "Give us a couple of sentences."); ta.focus(); return false; }
-      }
-      if (i === 3) {
-        var name = $("#lsName"), email = $("#lsEmail"), tzEl = $("#lsTz"), ok = $("#lsMin");
-        if (!name.value.trim()) { name.setAttribute("aria-invalid", "true"); setErr(s, "We need a name to call you."); name.focus(); return false; }
-        if (!EMAIL_RE.test(email.value.trim())) { email.setAttribute("aria-invalid", "true"); setErr(s, "That email doesn't look right."); email.focus(); return false; }
-        if (!tzEl.value.trim()) { tzEl.setAttribute("aria-invalid", "true"); setErr(s, "Add your time zone so we can offer times that work."); tzEl.focus(); return false; }
-        if (!ok.checked) { setErr(s, "Tick the box to confirm you've seen the minimum."); ok.focus(); return false; }
-      }
-      setErr(s, "");
-      return true;
-    }
-    form.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-step]");
-      if (!b) return;
-      if (b.getAttribute("data-step") === "next") {
-        if (!validate(cur)) return;
-        track("lesson_step", { step: cur + 1, name: NAMES[cur] });
-        show(cur + 1, true);
-      } else { show(cur - 1, true); }
+      var c = $("[data-copy]", host);
+      if (c) c.addEventListener("click", function () {
+        var pre = $(".code__pre.is-on", host), txt = pre ? pre.textContent : "";
+        var done = function () { c.textContent = "COPIED"; setTimeout(function () { c.textContent = "COPY"; }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { toast("Copy failed. Select the text instead."); });
+        else toast("Select the text to copy it.");
+      });
+      /* testing only: ?tab=locked opens that tab */
+      var q = /[?&]tab=([\w-]+)/.exec(location.search);
+      if (q) { var want = tabs.filter(function (t) { return t.getAttribute("data-tab") === q[1]; })[0]; if (want) pick(want); }
     });
-    form.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.type !== "submit" && cur < steps.length - 1) {
-        e.preventDefault();
-        if (validate(cur)) show(cur + 1, true);
-      }
-    });
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      for (var i = 0; i < steps.length; i++) { if (!validate(i)) { show(i, true); validate(i); return; } }
-      var data = collect(form);
-      data.minimum_shown = CFG.lessonMinimum || "";
-      data.minimum_acknowledged = "yes";
-      if (data.instagram) data.instagram = "@" + data.instagram.replace(/^@+/, "");
-      submitForm(form, "lesson", withDispatch(form, data));
-    });
-    show(0, false);
   }
 
   /* ---------- wiring ------------------------------------------------------------------------------------- */
   function init() {
     initHeroEntrance();
     initSession();
-    initDispatch();
     initScenes();
     fillConfig();
-    initTiers();
-    initBoard();
-    initCountdown();
     initSimpleForms();
-    initLesson();
     initDemo();
     initNav();
-    initSticky();
+    initTabs();
     initReveal();
-    setColourway("phosphor");
-    updateCtas();
 
-    // every CTA click is tracked; reserve actions run the money flow
+    // every CTA click is tracked
     document.addEventListener("click", function (e) {
-      var el = e.target.closest("[data-track], [data-action]");
+      var el = e.target.closest("[data-track]");
       if (!el) return;
-      var name = el.getAttribute("data-track");
-      if (name) track("cta_click", { cta: name, text: (el.textContent || "").trim().slice(0, 60) });
-      if (el.getAttribute("data-action") === "reserve") { e.preventDefault(); reserve(name || "unknown"); }
-    });
-    $$(".swatch").forEach(function (b) {
-      b.addEventListener("click", function () { setColourway(b.getAttribute("data-colourway"), "hero"); });
-    });
-    $$("input[name='colourway'][type='radio']").forEach(function (r) {
-      r.addEventListener("change", function () { if (r.checked) setColourway(r.value, "ticket"); });
+      track("cta_click", { cta: el.getAttribute("data-track"), text: (el.textContent || "").trim().slice(0, 60) });
     });
 
     if (stage) {

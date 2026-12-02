@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KILLJOY. Follow your plan.</title>
-<meta name="description" content="A box on your desk that locks your charts when you break your rules. Batch 001: 50 numbered units, $25 refundable.">
+<meta name="description" content="Rule enforcement for traders and AI trading agents. Seal your rules while calm. Break one and your trading apps close until the reset.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KILLJOY">
 <meta property="og:title" content="KILLJOY. Follow your plan.">
-<meta property="og:description" content="A box on your desk that locks your charts when you break your rules. Batch 001: 50 numbered units. Drop Wed 16 Dec, 7pm UK.">
+<meta property="og:description" content="Rule enforcement for traders and AI trading agents. Seal your rules while calm. Break one and your trading apps close until the reset.">
 <meta property="og:image" content="og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="KILLJOY. The stop you can't move.">
-<meta name="twitter:description" content="A desk device that locks your charts when you break your own rules. 50 numbered units.">
+<meta name="twitter:title" content="KILLJOY. Follow your plan.">
+<meta name="twitter:description" content="Seal your trading rules while calm. Break one and your trading apps close. Works with MetaTrader 5 and AI agents over MCP.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,8 +116,8 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
 <!-- top ticker: one thin green line -->
 <div class="ticker" aria-hidden="true">
   <div class="ticker__track">
-    <span>ONE MORE TRADE? <b>NO.</b><i>/</i>IT'LL COME BACK? <b>NO.</b><i>/</i>JUST TO BREAKEVEN? <b>NO.</b><i>/</i>MOVE THE STOP? <b>NO.</b><i>/</i>BATCH 001 · 50 NUMBERED UNITS · $25 REFUNDABLE DEPOSIT<i>/</i></span>
-    <span>ONE MORE TRADE? <b>NO.</b><i>/</i>IT'LL COME BACK? <b>NO.</b><i>/</i>JUST TO BREAKEVEN? <b>NO.</b><i>/</i>MOVE THE STOP? <b>NO.</b><i>/</i>BATCH 001 · 50 NUMBERED UNITS · $25 REFUNDABLE DEPOSIT<i>/</i></span>
+    <span>ONE MORE TRADE? <b>NO.</b><i>/</i>IT'LL COME BACK? <b>NO.</b><i>/</i>JUST TO BREAKEVEN? <b>NO.</b><i>/</i>MOVE THE STOP? <b>NO.</b><i>/</i>RULES SEALED CALM · CHECKED EVERY 500 MS · LOCKED UNTIL THE RESET<i>/</i></span>
+    <span>ONE MORE TRADE? <b>NO.</b><i>/</i>IT'LL COME BACK? <b>NO.</b><i>/</i>JUST TO BREAKEVEN? <b>NO.</b><i>/</i>MOVE THE STOP? <b>NO.</b><i>/</i>RULES SEALED CALM · CHECKED EVERY 500 MS · LOCKED UNTIL THE RESET<i>/</i></span>
   </div>
 </div>
 
@@ -127,14 +127,14 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="navLinks">MENU</button>
     <nav class="nav__links" id="navLinks" aria-label="Main">
       <a href="#how">How</a>
+      <a href="#rules">Rules</a>
+      <a href="#app">App</a>
+      <a href="#integrations">Integrations</a>
+      <a href="#security">Security</a>
       <a href="#demo">Cheat it</a>
-      <a href="#why">Why a box</a>
-      <a href="#rulebook">Rulebook</a>
-      <a href="#reserve">Batch 001</a>
       <a href="#faq">FAQ</a>
-      <a href="lesson.html" data-track="nav_lesson">Lessons</a>
     </nav>
-    <a class="btn nav__cta" href="#reserve" data-action="reserve" data-track="nav_reserve"><span data-cta-label>RESERVE YOUR NUMBER</span></a>
+    <a class="btn nav__cta" href="#get" data-track="nav_get">GET KILLJOY</a>
   </div>
 </header>
 
@@ -142,84 +142,69 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
 <span id="top"></span>
 
 <!-- =====================================================================
-     1 to 3. STAGE: hook, recognition, how it works. One sticky 3D device.
+     1. STAGE: hook, recognition, then seal / evaluate / lock. One sticky 3D visual.
      ===================================================================== -->
 <div class="stagewrap" data-glow="72% 50% 1">
   <div class="stage" id="stage" data-phase="idle">
 
     <div class="stage__head">
-      <p class="label hero__tag">BATCH 001 · ONE MORE TRADE</p>
+      <p class="label hero__tag">RULE ENFORCEMENT · TRADERS AND AI AGENTS</p>
       <h1 class="display fs-xxl hero__h1">FOLLOW <br class="br-m">YOUR <br class="br-d"><em>PLAN.</em></h1>
     </div>
 
-    <div class="stage__device" aria-label="The KILLJOY device">
+    <div class="stage__device" aria-hidden="true">
       <div class="device">
-        <!-- KJ INTRO: the ink strip intro is now a full screen overlay (#kjIntro at the top of body, js/intro.js). CONFIG.heroArt still swaps in commissioned art. -->
+        <!-- KJ INTRO: the ink strip intro is a full screen overlay (#kjIntro at the top of body, js/intro.js). -->
 
-        <div class="stamp" aria-hidden="true">LOCKED.</div>
+        <div class="stamp">LOCKED.</div>
 
-        <canvas class="device__canvas" id="deviceCanvas" tabindex="0" role="img"
-          aria-label="Interactive 3D render of KILLJOY: a low matte black wedge with a gloss black top, a small green screen, a gunmetal dial ringed with green light, and a red I'M DONE button under a smoked flip cover. Drag or use the arrow keys to rotate."></canvas>
+        <canvas class="device__canvas" id="deviceCanvas"></canvas>
 
         <!-- static fallback, shown until WebGL is running (or if it never does) -->
         <div class="device__fallback" id="deviceFallback">
-          <svg viewBox="0 0 640 500" role="img" aria-labelledby="fbTitle">
-            <title id="fbTitle">KILLJOY: a low matte black wedge with a gloss black top, a small green screen, a gunmetal dial ringed with green light, and a red I'M DONE button under a smoked flip cover.</title>
+          <svg viewBox="0 0 640 500">
             <rect x="10" y="10" width="620" height="480" rx="64" fill="#1a1b1e" stroke="#f2f2ee" stroke-opacity=".3" stroke-width="1.5"/>
             <rect x="20" y="20" width="600" height="460" rx="56" fill="#0b0b0c" stroke="#f2f2ee" stroke-opacity=".12"/>
-            <!-- screen, rear left -->
             <rect x="124" y="50" width="190" height="143" rx="10" class="fb-screen" fill="#000" stroke="#33ff66" stroke-width="1.5"/>
             <g font-family="Geist Mono, ui-monospace, monospace" font-weight="500" text-anchor="middle" class="fb-txt">
               <text x="219" y="116" font-size="17" fill="#33ff66" data-for="idle">WHAT'S YOUR</text>
               <text x="219" y="140" font-size="17" fill="#33ff66" data-for="idle">NUMBER?</text>
               <text x="219" y="100" font-size="12" fill="#1f9e45" data-for="set">MAX LOSS</text>
-              <text x="219" y="142" font-size="36" fill="#33ff66" data-for="set" id="fbLoss">$200</text>
-              <text x="219" y="124" font-size="30" fill="#33ff66" data-for="armed">ARMED.</text>
+              <text x="219" y="142" font-size="36" fill="#33ff66" data-for="set" id="fbLoss">200</text>
+              <text x="219" y="124" font-size="30" fill="#33ff66" data-for="armed">SEALED.</text>
               <text x="219" y="150" font-size="12" fill="#1f9e45" data-for="armed">2 TRADES LEFT</text>
               <text x="219" y="132" font-size="28" fill="#33ff66" data-for="locked">LOCKED</text>
             </g>
-            <!-- kill switch, rear right -->
             <rect x="394" y="26" width="196" height="208" rx="20" fill="#141414" stroke="#f2f2ee" stroke-opacity=".2"/>
             <circle cx="492" cy="132" r="54" fill="#ff3b3b"/>
             <g class="fb-cover">
               <rect x="420" y="60" width="144" height="144" rx="20" fill="#4a4a4f" fill-opacity=".55" stroke="#f2f2ee" stroke-opacity=".35"/>
             </g>
-            <!-- dial, front centre: the hero -->
             <circle cx="320" cy="344" r="116" class="fb-ring" fill="#000" stroke="#33ff66" stroke-width="18" stroke-opacity=".85"/>
             <g class="fb-dial">
               <circle cx="320" cy="344" r="84" fill="#3b3e44" stroke="#5a5e66" stroke-width="2" stroke-dasharray="3 3"/>
               <circle cx="320" cy="344" r="54" fill="#33ff66" fill-opacity=".85"/>
             </g>
-            <!-- badge -->
-            <rect x="456" y="420" width="116" height="38" rx="6" fill="none" stroke="#f2f2ee" stroke-opacity=".45"/>
-            <text x="514" y="444" font-family="Geist Mono, ui-monospace, monospace" font-size="11" letter-spacing="1" text-anchor="middle" fill="#f2f2ee">BATCH 001</text>
           </svg>
         </div>
 
-        <p class="device__hint" aria-hidden="true">DRAG TO SPIN · SCROLL TO ARM</p>
-        <div class="swatches" role="group" aria-label="Preview an edition">
-          <button class="swatch" type="button" data-colourway="phosphor" aria-pressed="true">Phosphor</button>
-          <button class="swatch" type="button" data-colourway="pink" aria-pressed="false">Revenge Pink</button>
-          <button class="swatch" type="button" data-colourway="green" aria-pressed="false">Green Day</button>
-          <button class="swatch" type="button" data-colourway="lilac" aria-pressed="false">Liquidity</button>
-          <button class="swatch" type="button" data-colourway="white" aria-pressed="false">Flat White</button>
-        </div>
-        <p class="device__note">3D RENDER. SCREEN PRICES SIMULATED. FINAL UNIT MAY DIFFER.</p>
+        <p class="device__hint">DRAG TO SPIN · SCROLL TO SEAL</p>
+        <p class="device__note">NUMBERS SIMULATED.</p>
       </div>
     </div>
 
-    <div class="stage__track" id="how">
+    <div class="stage__track">
 
       <!-- beat 0: hero body -->
       <div class="hero__rest" data-beat="0">
-        <p class="lede">You know your rules. You break them anyway. This box won't let you.</p>
+        <p class="lede">You know your rules. You break them anyway. KILLJOY closes your trading apps when you do.</p>
         <div class="hero__cta">
-          <a class="btn" href="#reserve" data-action="reserve" data-track="hero_reserve"><span data-cta-label>RESERVE YOUR NUMBER</span></a>
-          <p class="anchor"><s data-cfg="retailPrice">$149</s> <b data-cfg="activePrice">$119</b> <span><span data-cfg="deposit">$25</span> today, refundable</span></p>
+          <a class="btn" href="#get" data-track="hero_get">GET KILLJOY FREE</a>
+          <a class="btn btn--ghost" href="https://github.com/zyadhajaji/killjoy" target="_blank" rel="noopener" data-track="hero_github">VIEW THE SOURCE</a>
         </div>
-        <p class="risk">Pre-order. Ships <span data-cfg="shipWindow">about mid February 2027</span>. <span data-cfg="deposit">$25</span> refundable.</p>
+        <p class="risk">Windows 10 and 11. Works with MetaTrader 5 and any MCP client.</p>
         <div class="hero__sub2">
-          <span class="chip"><span class="dot" aria-hidden="true"></span> Drop in <b data-count-mini>...</b></span>
+          <span class="chip"><span class="dot" aria-hidden="true"></span> Rules checked every <b>500 ms</b></span>
           <a class="link" href="#demo" data-track="hero_demo">Try to cheat it ↓</a>
         </div>
       </div>
@@ -234,21 +219,24 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
         <p class="beat__line">You've done this. So has everyone.</p>
       </section>
 
-      <!-- beats 2 to 4: how it works -->
+      <!-- beats 2 to 4 -->
       <section class="beat" data-beat="2" aria-labelledby="b2">
-        <p class="label">01 / SET</p>
+        <p class="label">01 / SEAL</p>
         <h2 class="display fs-xl" id="b2">WRITE YOUR PLAN. <em>CALM.</em></h2>
+        <p class="beat__line">Pick your rules and seal them before the session.</p>
       </section>
 
       <section class="beat" data-beat="3" aria-labelledby="b3">
-        <p class="label">02 / ARM</p>
-        <h2 class="display fs-xl" id="b3">ARM YOUR <em>SESSION.</em></h2>
+        <p class="label">02 / EVALUATE</p>
+        <h2 class="display fs-xl" id="b3">IT WATCHES. <em>YOU TRADE.</em></h2>
+        <p class="beat__line">Your live numbers against your sealed rules, twice a second.</p>
       </section>
 
       <section class="beat beat--lock" data-beat="4" aria-labelledby="b4">
         <p class="label label--red">03 / LOCK</p>
         <h2 class="display fs-xl" id="b4">BREAK IT. IT LOCKS.</h2>
-        <a class="link" href="#demo" data-track="story_demo">Now try to cheat it ↓</a>
+        <p class="beat__line">Apps close. Sites are blocked. Until the reset.</p>
+        <a class="link" href="#how" data-track="story_how">How it works ↓</a>
       </section>
 
     </div>
@@ -256,47 +244,76 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
 </div>
 
 <!-- =====================================================================
-     WHAT IT LOCKS
-     Logos: Simple Icons (pinned) where the brand is in that set, otherwise the name as a wordmark.
+     2. HOW IT WORKS: seal, evaluate, lock, track. Then what it locks.
      ===================================================================== -->
-<section class="section locks" id="locks" aria-labelledby="locksH" data-glow="50% 40% .7">
+<section class="section locks" id="how" aria-labelledby="howH" data-glow="50% 40% .7">
   <div class="wrap">
     <div class="section__head reveal">
-      <p class="label">WHAT IT LOCKS</p>
-      <h2 class="display fs-xl" id="locksH">IT LOCKS WHAT <em>TILTS YOU.</em></h2>
+      <p class="label">HOW IT WORKS</p>
+      <h2 class="display fs-xl" id="howH">FOUR STEPS. <em>NO WILLPOWER.</em></h2>
+      <p class="lede">Calm you makes the decisions. A Windows service holds you to them.</p>
     </div>
+
+    <ol class="steps">
+      <li class="card reveal" style="--d:0">
+        <span class="steps__n">01</span>
+        <h3 class="display fs-l">Seal</h3>
+        <p>Choose your rules and seal them. Making a rule stricter applies at once. Making one looser waits at least 24 hours.</p>
+        <p class="steps__fact">TIGHTEN NOW · LOOSEN LATER</p>
+      </li>
+      <li class="card reveal" style="--d:1">
+        <span class="steps__n">02</span>
+        <h3 class="display fs-l">Evaluate</h3>
+        <p>The service checks your live account numbers against the sealed rulebook and the clock.</p>
+        <p class="steps__fact">EVERY 500 MS</p>
+      </li>
+      <li class="card reveal steps__lock" style="--d:2">
+        <span class="steps__n">03</span>
+        <h3 class="display fs-l">Lock</h3>
+        <p>Break a rule and the day locks. Trading apps close and trading sites are blocked until the next reset. It survives restarts and reboots.</p>
+        <p class="steps__fact">UNTIL THE DAY RESET</p>
+      </li>
+      <li class="card reveal" style="--d:3">
+        <span class="steps__n">04</span>
+        <h3 class="display fs-l">Track</h3>
+        <p>Every trade is marked as following the plan or breaking a rule. You get a discipline score, a clean-day streak and what each broken rule cost you.</p>
+        <p class="steps__fact">YOUR OWN RESULTS</p>
+      </li>
+    </ol>
+
+    <h3 class="label sub reveal" id="locksH">WHAT IT LOCKS</h3>
   </div>
   <div class="locks__belt reveal">
     <div class="locks__scan" aria-hidden="true"></div>
     <ul class="locks__track" aria-label="Apps it can lock">
       <li class="app"><span class="app__name">MetaTrader 5</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">MetaTrader 4</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><i class="app__ic" style="--src:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/tradingview.svg)"></i><span class="app__name">TradingView</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">cTrader</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">NinjaTrader</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">Tradovate</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><span class="app__name">TopstepX</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><i class="app__ic" style="--src:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/tradingview.svg)"></i><span class="app__name">TradingView</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><i class="app__ic" style="--src:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/binance.svg)"></i><span class="app__name">Binance</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><span class="app__name">Bybit</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><span class="app__name">Any app or website you add</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><span class="app__name">Sierra Chart</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><span class="app__name">Quantower</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><span class="app__name">R Trader</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
     </ul>
     <ul class="locks__track" aria-hidden="true">
       <li class="app"><span class="app__name">MetaTrader 5</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">MetaTrader 4</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><i class="app__ic" style="--src:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/tradingview.svg)"></i><span class="app__name">TradingView</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">cTrader</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">NinjaTrader</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><span class="app__name">Tradovate</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><span class="app__name">TopstepX</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><i class="app__ic" style="--src:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/tradingview.svg)"></i><span class="app__name">TradingView</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
       <li class="app"><i class="app__ic" style="--src:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/binance.svg)"></i><span class="app__name">Binance</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><span class="app__name">Bybit</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
-      <li class="app"><span class="app__name">Any app or website you add</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><span class="app__name">Sierra Chart</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><span class="app__name">Quantower</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
+      <li class="app"><span class="app__name">R Trader</span><span class="app__lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/></svg> LOCKED</span></li>
     </ul>
   </div>
   <div class="wrap">
     <dl class="rows rows--notes locks__notes reveal">
-      <div><dt>Locks</dt><dd>Any trading app or website on your PC.</dd></div>
-      <div><dt>Auto detects</dt><dd>MT5 at launch. Others via the dial.</dd></div>
+      <div><dt>Apps</dt><dd>Closed while locked. The list is yours to edit.</dd></div>
+      <div><dt>Sites</dt><dd>Blocked in the hosts file. Edit the block out and it is put back.</dd></div>
     </dl>
     <p class="small locks__tm reveal">All trademarks belong to their owners. KILLJOY is not affiliated with or endorsed by them.</p>
   </div>
@@ -324,7 +341,364 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
 </div>
 
 <!-- =====================================================================
-     4. PROOF: try to cheat it
+     3. THE RULES, under the eye
+     ===================================================================== -->
+<section class="section rulebook" id="rules" aria-labelledby="rbH" data-glow="76% 40% 0">
+  <!-- backdrop: js/pyramid-scene.js mounts here, loaded lazily by js/main.js -->
+  <div class="rulebook__sky" data-pyramid-scene aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="rulebook__in">
+      <div class="section__head reveal">
+        <p class="label">THE RULES</p>
+        <h2 class="display fs-xl" id="rbH">YOUR PLAN. <em>ENFORCED.</em></h2>
+        <p class="lede">Write your rules calm. Break one and the charts close.</p>
+      </div>
+
+      <div class="sess reveal">
+        <div class="sess__screen" id="sess" role="timer" aria-label="Simulated countdown to the next New York session">
+          <span class="sess__a" id="sessA">NY SESSION STARTS IN</span>
+          <b class="sess__t" id="sessT">0H 00M 00S</b>
+          <svg class="icon sess__lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/><path d="M12 14.5v2.5"/></svg>
+          <span class="sess__sim">SIMULATED</span>
+        </div>
+        <p class="display fs-l sess__line">Outside your hours, <em>it stays shut.</em></p>
+      </div>
+
+      <h3 class="rules__h reveal">ACCOUNT · PER DAY</h3>
+      <ul class="rules reveal" aria-label="Account rules">
+        <li><span>MAX DAILY LOSS</span><i></i><b>AMOUNT OR %</b></li>
+        <li><span>MAX TRADES A DAY</span><i></i><b>LOCKS</b></li>
+        <li><span>LOSSES IN A ROW</span><i></i><b>LOCKS</b></li>
+        <li><span>WEEKLY LOSS</span><i></i><b>LOCKS</b></li>
+        <li><span>DAILY PROFIT TARGET</span><i></i><b>LOCKS</b></li>
+        <li><span>TRADING HOURS</span><i></i><b>SESSIONS, TIME ZONES</b></li>
+        <li><span>FLAT TIME</span><i></i><b>LOCKS</b></li>
+      </ul>
+
+      <h3 class="rules__h reveal">PER TRADE · MT5 BRIDGE</h3>
+      <ul class="rules reveal" aria-label="Per trade rules, enforced through the MetaTrader 5 bridge">
+        <li><span>MAX RISK PER TRADE</span><i></i><b>MT5</b></li>
+        <li><span>STOP LOSS REQUIRED</span><i></i><b>GRACE PERIOD</b></li>
+        <li><span>MINIMUM REWARD:RISK</span><i></i><b>MT5</b></li>
+        <li><span>MAX LOT SIZE</span><i></i><b>MT5</b></li>
+        <li><span>MAX OPEN POSITIONS</span><i></i><b>MT5</b></li>
+        <li><span>ALLOWED SYMBOLS</span><i></i><b>MT5</b></li>
+        <li><span>NO ADDING TO A LOSER</span><i></i><b>MT5</b></li>
+        <li><span>COOLDOWN AFTER A LOSS</span><i></i><b>MT5</b></li>
+        <li><span>NEWS BLACKOUT</span><i></i><b>MT5</b></li>
+      </ul>
+
+      <h3 class="rules__h reveal">AI AGENTS ONLY · MCP</h3>
+      <ul class="rules reveal" aria-label="Rules for AI agents, through the MCP server">
+        <li><span>WRITTEN THESIS BEFORE EACH ORDER</span><i></i><b class="dial">MCP</b></li>
+        <li><span>MAX ORDERS A MINUTE</span><i></i><b class="dial">MCP</b></li>
+        <li><span>HUMAN APPROVAL ABOVE A RISK SIZE</span><i></i><b class="dial">MCP</b></li>
+        <li><span>KILL SWITCH UNTIL THE RESET</span><i></i><b class="dial">MCP</b></li>
+      </ul>
+
+      <ol class="ladder reveal" aria-label="Escalation ladder for per trade rule breaks">
+        <li><b>WARN</b></li>
+        <li><b>COOLDOWN</b></li>
+        <li class="is-lock"><b>DAY LOCK</b></li>
+      </ol>
+
+      <dl class="rows rows--notes reveal">
+        <div><dt>Ladder</dt><dd>Per-trade breaks climb a ladder you configure: warn, then cooldown, then day lock.</dd></div>
+        <div><dt>Tighten</dt><dd>A stricter rule applies at once. You can tighten while locked.</dd></div>
+        <div><dt>Loosen</dt><dd>A looser rule is queued. It starts after a cooling-off of at least 24 hours, at a day reset. You can cancel it.</dd></div>
+        <div><dt>No rules</dt><dd>With no sealed rulebook the system is locked. It fails closed.</dd></div>
+        <div><dt>Free</dt><dd>3 rules on at once, 7 days of history, sealing on screen.</dd></div>
+        <div><dt>Reference</dt><dd><a href="https://github.com/zyadhajaji/killjoy/blob/main/docs/rules.md" target="_blank" rel="noopener" data-track="rules_docs">Every rule, field by field →</a></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     4. THE DESKTOP APP: real screenshots
+     ===================================================================== -->
+<section class="section" id="app" aria-labelledby="appH" data-glow="68% 46% .8">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <p class="label">THE DESKTOP APP</p>
+      <h2 class="display fs-xl" id="appH">FOUR TABS. <em>ONE ANSWER.</em></h2>
+      <p class="lede">Open or locked. The app is a window. The lock runs in the service, so closing the app changes nothing.</p>
+    </div>
+
+    <div class="grid shots reveal" data-tabs>
+      <div class="c-4 shots__nav" role="tablist" aria-label="App screens">
+        <button class="shots__tab" type="button" role="tab" id="shotT1" aria-controls="shotP1" aria-selected="true" data-tab="today" data-track="app_tab_today">
+          <span class="shots__k">01 · TODAY</span>
+          <span class="shots__t">Open or locked.</span>
+          <span class="shots__d">Day P&amp;L against your max loss, trades left, losses in a row, discipline score.</span>
+        </button>
+        <button class="shots__tab shots__tab--red" type="button" role="tab" id="shotT2" aria-controls="shotP2" aria-selected="false" tabindex="-1" data-tab="locked" data-track="app_tab_locked">
+          <span class="shots__k">02 · LOCKED</span>
+          <span class="shots__t">The whole window turns red.</span>
+          <span class="shots__d">The reason, and a countdown to the reset. There is no unlock button.</span>
+        </button>
+        <button class="shots__tab" type="button" role="tab" id="shotT3" aria-controls="shotP3" aria-selected="false" tabindex="-1" data-tab="rules" data-track="app_tab_rules">
+          <span class="shots__k">03 · RULES</span>
+          <span class="shots__t">Pick, set, seal.</span>
+          <span class="shots__d">Switch rules on, choose the values, press seal. Two steps.</span>
+        </button>
+        <button class="shots__tab" type="button" role="tab" id="shotT4" aria-controls="shotP4" aria-selected="false" tabindex="-1" data-tab="history" data-track="app_tab_history">
+          <span class="shots__k">04 · HISTORY</span>
+          <span class="shots__t">The cost of breaking it.</span>
+          <span class="shots__d">Your trades in two piles: followed the plan, broke a rule.</span>
+        </button>
+        <button class="shots__tab" type="button" role="tab" id="shotT5" aria-controls="shotP5" aria-selected="false" tabindex="-1" data-tab="connect" data-track="app_tab_connect">
+          <span class="shots__k">05 · CONNECT</span>
+          <span class="shots__t">Add MetaTrader 5.</span>
+          <span class="shots__d">Four steps and a token. Your account shows up in seconds.</span>
+        </button>
+        <button class="shots__tab" type="button" role="tab" id="shotT6" aria-controls="shotP6" aria-selected="false" tabindex="-1" data-tab="lock" data-track="app_tab_lock">
+          <span class="shots__k">06 · LOCK SCREEN</span>
+          <span class="shots__t">You have died of one more trade.</span>
+          <span class="shots__d">Opens by itself when a rule breaks. Always on top.</span>
+        </button>
+      </div>
+
+      <div class="c-8 shots__stage">
+        <div class="shots__win">
+          <div class="shots__bar" aria-hidden="true"><i></i><i></i><i></i><span>KILLJOY FREE</span></div>
+          <div class="shots__view">
+            <img class="shots__img is-on" id="shotP1" role="tabpanel" aria-labelledby="shotT1" data-panel="today" src="img/app-today-open.webp" width="1800" height="1246" alt="Today tab while trading is open: day P&amp;L, trades used, losses in a row and the discipline score.">
+            <img class="shots__img" id="shotP2" role="tabpanel" aria-labelledby="shotT2" data-panel="locked" src="img/app-today-locked.webp" width="1800" height="1246" loading="lazy" alt="Today tab while locked: the word LOCKED in red, the reason max daily loss hit, and a countdown to the unlock.">
+            <img class="shots__img" id="shotP3" role="tabpanel" aria-labelledby="shotT3" data-panel="rules" src="img/app-rules.webp" width="1800" height="1246" loading="lazy" alt="Rules tab: the wizard with three rules switched on out of three.">
+            <img class="shots__img" id="shotP4" role="tabpanel" aria-labelledby="shotT4" data-panel="history" src="img/app-history.webp" width="1800" height="1246" loading="lazy" alt="History tab: results of trades that followed the plan next to trades that broke a rule, and the cost of each broken rule.">
+            <img class="shots__img" id="shotP5" role="tabpanel" aria-labelledby="shotT5" data-panel="connect" src="img/app-connect.webp" width="1800" height="1246" loading="lazy" alt="Connect tab: four steps to attach the MetaTrader 5 bridge, the bridge token, and a connected account.">
+            <img class="shots__img" id="shotP6" role="tabpanel" aria-labelledby="shotT6" data-panel="lock" src="img/lock-screen.webp" width="1800" height="1246" loading="lazy" alt="The lock screen: green pixel art of a crashing chart, the line You have died of one more trade, the rule broken and a countdown.">
+          </div>
+        </div>
+        <p class="small shots__cap">Real screenshots of the Free edition with demo data. It also lives in the tray: quit the app and the lock keeps running.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     5. INTEGRATIONS: MT5 bridge, MCP for AI agents, local HTTP API
+     ===================================================================== -->
+<section class="section integ" id="integrations" aria-labelledby="intH" data-glow="30% 40% .8">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <p class="label">INTEGRATIONS</p>
+      <h2 class="display fs-xl" id="intH">ONE RULEBOOK. <em>THREE WAYS IN.</em></h2>
+      <p class="lede">Your platform reports to it. Your AI agent asks it. Your scripts read it.</p>
+    </div>
+
+    <ul class="flow reveal" aria-label="How the parts connect">
+      <li><b>MetaTrader 5</b><span>KilljoyBridge EA</span></li>
+      <li class="flow__core"><b>killjoy-agent</b><span>Windows service · rules · lock · stats</span></li>
+      <li><b>KILLJOY app</b><span>Window · tray · lock screen</span></li>
+      <li><b>killjoy-mcp</b><span>MCP server for AI agents</span></li>
+    </ul>
+
+    <!-- 5a. MetaTrader 5 -->
+    <article class="grid integ__row" id="mt5" aria-labelledby="mt5H">
+      <div class="c-5 reveal">
+        <p class="integ__k">01 · METATRADER 5</p>
+        <h3 class="display fs-l" id="mt5H">The bridge. <em>It never sees your password.</em></h3>
+        <p class="integ__p">Attach <code>KilljoyBridge</code> to one chart and paste the token from the Connect tab. It reports your account and enforces your per-trade rules inside MT5.</p>
+        <ul class="ticks">
+          <li>Reports every 2 seconds, and within milliseconds of every deal.</li>
+          <li>Reads the whole account, so every trade on it is counted.</li>
+          <li>Never opens a position. Never blocks a close.</li>
+          <li>If the service goes quiet for 30 seconds, it refuses new risk.</li>
+        </ul>
+        <p class="small integ__note">The bridge ships as source. Compile it in MetaEditor and try it on a demo account first.</p>
+        <a class="link" href="https://github.com/zyadhajaji/killjoy/blob/main/docs/mt5-setup.md" target="_blank" rel="noopener" data-track="integ_mt5_docs">MT5 setup guide →</a>
+      </div>
+      <div class="c-7 card reveal">
+        <dl class="rows rows--notes integ__rows">
+          <div><dt>Reports</dt><dd>Balance, equity, realised and floating P&amp;L, trade counts, closed trades, rule violations.</dd></div>
+          <div><dt>Enforces</dt><dd>Allowed symbols, max lots, stop loss required, max risk per trade, minimum reward:risk, max open positions, no adding to a loser, cooldown after a loss, news blackout.</dd></div>
+          <div><dt>Bad order</dt><dd>A pending order is cancelled. A position younger than 5 seconds is closed. Older ones are logged, or closed if you switch that on.</dd></div>
+          <div><dt>Transport</dt><dd>Files in MT5's <code>Common\Files</code> folder by default, so MT5 needs no setup. HTTP to <code>127.0.0.1:47600</code> is optional.</dd></div>
+          <div><dt>On a lock</dt><dd>New entries are blocked at once. By default MT5 stays open for up to 5 minutes while you still have positions, so you can exit.</dd></div>
+        </dl>
+      </div>
+    </article>
+
+    <!-- 5b. MCP -->
+    <article class="grid integ__row" id="mcp" aria-labelledby="mcpH">
+      <div class="c-5 reveal">
+        <p class="integ__k">02 · AI AGENTS · MCP</p>
+        <h3 class="display fs-l" id="mcpH">Your agent has no max loss. <em>Give it one.</em></h3>
+        <p class="integ__p"><code>killjoy-mcp</code> sits between an AI agent and the order button. The agent asks before every order and gets one of three answers.</p>
+        <ul class="verdicts" aria-label="Decisions">
+          <li class="ok"><code>allowed</code><span>Place it.</span></li>
+          <li class="no"><code>blocked</code><span>Stop. No retry with tweaked numbers.</span></li>
+          <li class="hu"><code>needs_human</code><span>Ask the human and wait.</span></li>
+        </ul>
+        <ul class="ticks">
+          <li>A human seals the rules. Agents can only make them stricter.</li>
+          <li>Loosening takes a human and a 24-hour cooling-off.</li>
+          <li>If the desktop lock is on, agents are blocked too.</li>
+          <li>Every check goes in a journal, with a discipline score.</li>
+        </ul>
+        <a class="link" href="https://github.com/zyadhajaji/killjoy/blob/main/docs/mcp.md" target="_blank" rel="noopener" data-track="integ_mcp_docs">MCP guide →</a>
+      </div>
+      <div class="c-7 code reveal" data-tabs>
+        <div class="code__tabs" role="tablist" aria-label="MCP examples">
+          <button type="button" role="tab" id="mcT1" aria-controls="mcP1" aria-selected="true" data-tab="setup">Set up</button>
+          <button type="button" role="tab" id="mcT2" aria-controls="mcP2" aria-selected="false" tabindex="-1" data-tab="loop">Agent loop</button>
+          <button type="button" role="tab" id="mcT3" aria-controls="mcP3" aria-selected="false" tabindex="-1" data-tab="check">A blocked order</button>
+          <button type="button" role="tab" id="mcT4" aria-controls="mcP4" aria-selected="false" tabindex="-1" data-tab="desktop">Claude Desktop</button>
+          <button type="button" role="tab" id="mcT5" aria-controls="mcP5" aria-selected="false" tabindex="-1" data-tab="cursor">Cursor</button>
+          <button class="code__copy" type="button" data-copy data-track="mcp_copy">COPY</button>
+        </div>
+<pre class="code__pre is-on" id="mcP1" role="tabpanel" aria-labelledby="mcT1" data-panel="setup" tabindex="0"><code><span class="c"># needs Node.js 18 or later</span>
+git clone https://github.com/zyadhajaji/killjoy
+cd killjoy/mcp &amp;&amp; npm install
+
+<span class="c"># print an example rulebook, edit it, then seal it (you, not the agent)</span>
+node src/index.js rules example &gt; rules.json
+node src/index.js rules set rules.json
+
+<span class="c"># add it to Claude Code</span>
+<span class="k">claude mcp add killjoy</span> -- node "$PWD/src/index.js"</code></pre>
+<pre class="code__pre" id="mcP2" role="tabpanel" aria-labelledby="mcT2" data-panel="loop" tabindex="0" hidden><code><span class="c">// before every order</span>
+const check = await call(<span class="k">"killjoy_check_trade"</span>, order);
+
+if (check.decision === <span class="r">"blocked"</span>) {
+  <span class="c">// do not retry with tweaked numbers. Report and stop.</span>
+  return report(check.reasons);
+}
+if (check.decision === <span class="w">"needs_human"</span>) {
+  return askHuman(order);
+}
+
+<span class="c">// allowed: place it, then keep the day's numbers true</span>
+const pos = await broker.place(order);
+await call(<span class="k">"killjoy_record_open"</span>, { id: pos.id, ...order });
+
+const rec = await call(<span class="k">"killjoy_record_close"</span>, { id: pos.id, pnl, how });
+if (rec.day_over) stop();</code></pre>
+<pre class="code__pre" id="mcP3" role="tabpanel" aria-labelledby="mcT3" data-panel="check" tabindex="0" hidden><code><span class="c">// killjoy_check_trade: no stop, off-list symbol, too much risk</span>
+{ "symbol": "GBPJPY", "side": "buy", "lots": 1, "entry": 190.5, "risk": 80 }
+
+<span class="c">// the answer</span>
+{
+  "decision": <span class="r">"blocked"</span>,
+  "reasons": [
+    { "rule": "allowed_symbols",
+      "detail": "GBPJPY is not on the list: EURUSD, GBPUSD, XAUUSD." },
+    { "rule": "require_stop_loss",
+      "detail": "No stop loss on the order." },
+    { "rule": "max_risk_per_trade",
+      "detail": "Risks 80, the limit is 50." }
+  ],
+  "remaining": { "loss_budget": 200, "trades": 3 }
+}</code></pre>
+<pre class="code__pre" id="mcP4" role="tabpanel" aria-labelledby="mcT4" data-panel="desktop" tabindex="0" hidden><code><span class="c">// %APPDATA%\Claude\claude_desktop_config.json, then restart the app</span>
+{
+  "mcpServers": {
+    <span class="k">"killjoy"</span>: {
+      "command": "node",
+      "args": ["C:\\path\\to\\killjoy\\mcp\\src\\index.js"]
+    }
+  }
+}</code></pre>
+<pre class="code__pre" id="mcP5" role="tabpanel" aria-labelledby="mcT5" data-panel="cursor" tabindex="0" hidden><code><span class="c">// ~/.cursor/mcp.json (global) or .cursor/mcp.json (per project)</span>
+{
+  "mcpServers": {
+    <span class="k">"killjoy"</span>: {
+      "command": "node",
+      "args": ["/path/to/killjoy/mcp/src/index.js"]
+    }
+  }
+}</code></pre>
+        <ul class="tools" aria-label="MCP tools">
+          <li>killjoy_check_trade</li><li>killjoy_record_open</li><li>killjoy_record_close</li><li>killjoy_status</li><li>killjoy_get_rules</li><li>killjoy_tighten_rules</li><li>killjoy_kill_switch</li><li>killjoy_journal_stats</li><li>killjoy_journal_history</li>
+        </ul>
+        <p class="small code__note">An honest limit: this is a rule check your agent agrees to call. Code that places orders without asking is not stopped by it. For a lock that can't be skipped, run the desktop service too.</p>
+      </div>
+    </article>
+
+    <!-- 5c. HTTP API -->
+    <article class="grid integ__row" id="api" aria-labelledby="apiH">
+      <div class="c-5 reveal">
+        <p class="integ__k">03 · LOCAL HTTP API</p>
+        <h3 class="display fs-l" id="apiH">Loopback only. <em>Plain JSON.</em></h3>
+        <p class="integ__p">The service answers on <code>127.0.0.1:47600</code>. The app, the bridge and the MCP server all use it. So can your scripts.</p>
+        <ul class="ticks">
+          <li>Reads are open on loopback.</li>
+          <li>Writes carry the bridge token made at install.</li>
+          <li>Nothing leaves your machine.</li>
+        </ul>
+<pre class="code__pre code__pre--solo is-on" tabindex="0"><code><span class="k">curl</span> http://127.0.0.1:47600/v1/state
+
+{ "locked": <span class="r">true</span>,
+  "reasons": ["day_lock:max_loss 212.00/200.00 (mt5:5123)"],
+  "hold_until": 1796169600 }</code></pre>
+        <a class="link" href="https://github.com/zyadhajaji/killjoy/blob/main/docs/api.md" target="_blank" rel="noopener" data-track="integ_api_docs">API reference →</a>
+      </div>
+      <div class="c-7 card reveal">
+        <ul class="eps" aria-label="Endpoints">
+          <li><b class="get">GET</b><code>/v1/state</code><span>Lock state, reasons, when the lock ends</span></li>
+          <li><b class="get">GET</b><code>/v1/rulebook</code><span>Sealed, draft and pending rulebook</span></li>
+          <li><b class="post">POST</b><code>/v1/rulebook</code><span>Seal, tighten now, or queue a loosening</span></li>
+          <li><b class="post">POST</b><code>/v1/rulebook/cancel</code><span>Drop a queued loosening</span></li>
+          <li><b class="get">GET</b><code>/v1/stats</code><span>Discipline score, streaks, cost of each broken rule</span></li>
+          <li><b class="get">GET</b><code>/v1/accounts</code><span>Today's numbers per connected account</span></li>
+          <li><b class="get">GET</b><code>/v1/edition</code><span>Free or full, with its limits</span></li>
+          <li><b class="get">GET</b><code>/v1/events</code><span>The most recent events</span></li>
+          <li><b class="get">GET</b><code>/v1/export?fmt=csv|xlsx|json</code><span>Your data as a file</span></li>
+          <li><b class="post">POST</b><code>/v1/report</code><span>Platform bridges push account stats here</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- =====================================================================
+     6. SECURITY MODEL
+     ===================================================================== -->
+<section class="section hatch" id="security" aria-labelledby="secH" data-glow="50% 50% .4">
+  <div class="wrap sec">
+    <div class="section__head reveal">
+      <p class="label">SECURITY MODEL</p>
+      <h2 class="display fs-xl" id="secH">BUILT FOR THE YOU <em>WHO WANTS BACK IN.</em></h2>
+    </div>
+    <ol class="reasons reveal">
+      <li><span class="mono green">01</span><h3 class="display fs-l">It fails closed.</h3><p>No sealed rulebook means locked. A lock, day lock or cooldown survives restarts. Edit the hosts block out and it is put back.</p></li>
+      <li><span class="mono green">02</span><h3 class="display fs-l">The lock is not the app.</h3><p>The service holds the rules. The app is unprivileged and never holds the token in page code. A standard user can read the config but can't change the rules or the state.</p></li>
+      <li><span class="mono green">03</span><h3 class="display fs-l">Your data stays on your machine.</h3><p>Encrypted at rest with AES-256-GCM and a DPAPI-wrapped key. Nothing is uploaded. Email reports are off unless you opt in.</p></li>
+      <li><span class="mono green">04</span><h3 class="display fs-l">It resists being stopped.</h3><p>The service restarts itself if killed, and refuses to stop or uninstall while a lock is active.</p></li>
+    </ol>
+    <p class="small sec__limit reveal"><strong>The honest limit.</strong> It is built to outlast the urge, not to beat the machine's administrator. Someone determined, with admin rights and time, can force it. <a href="https://github.com/zyadhajaji/killjoy/blob/main/docs/architecture.md" target="_blank" rel="noopener" data-track="sec_docs">Read the architecture →</a></p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     WHY: not about one more trade
+     ===================================================================== -->
+<section class="section about" id="about" aria-labelledby="aboutH" data-glow="50% 50% .9">
+  <div class="wrap">
+    <div class="radial">
+      <svg class="radial__spokes" aria-hidden="true"></svg>
+      <h2 class="display fs-xl radial__c" id="aboutH">Trading isn't about <em>one more trade.</em> It's about:</h2>
+      <ul class="radial__items">
+        <li>protecting the&nbsp;account</li>
+        <li>sleeping after a&nbsp;red&nbsp;day</li>
+        <li>stopping when the&nbsp;plan says&nbsp;stop</li>
+        <li>trading 2&nbsp;hours, not&nbsp;12</li>
+        <li>the same trader after&nbsp;a&nbsp;loss</li>
+        <li>a plan you actually&nbsp;follow</li>
+        <li>a journal you're not ashamed&nbsp;of</li>
+        <li>walking away at&nbsp;2:47pm</li>
+        <li>your rules, not&nbsp;your&nbsp;mood</li>
+        <li>being flat by&nbsp;choice</li>
+      </ul>
+    </div>
+    <p class="mono green about__foot reveal">None of that is a strategy. All of it is stopping on time.</p>
+  </div>
+</section>
+
+<!-- =====================================================================
+     7. PROOF: try to cheat it
      ===================================================================== -->
 <section class="section" id="demo" aria-labelledby="demoH" data-glow="34% 55% .8">
   <div class="wrap">
@@ -346,9 +720,9 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
           <div class="term__live" id="termLive">
             <div class="term__setup" id="termSetup" hidden></div>
             <div class="term__hud">
-              <div>Day P&amp;L <b id="hudPnl">$0</b></div>
+              <div>Day P&amp;L <b id="hudPnl">0</b></div>
               <div>Trades <b id="hudTrades">0 / 3</b></div>
-              <div>Max loss <b id="hudMax">$200</b></div>
+              <div>Max loss <b id="hudMax">200</b></div>
             </div>
             <div class="term__chart">
               <canvas id="chart" aria-hidden="true"></canvas>
@@ -379,7 +753,6 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
             <p class="term__p" id="lockP">Charts are closed. Walk. Or pick a way to cheat:</p>
             <div class="reply" id="reply" hidden><span class="reply__no" id="replyNo">NO.</span><p id="replyTxt"></p></div>
             <ul class="cheats" id="cheats" aria-label="Ways to try to cheat the lock"></ul>
-            <div class="pnote" id="pnote" hidden><b>Mock alert · to your accountability partner</b><span id="pnoteTxt"></span></div>
             <button class="btn btn--ghost term__back" type="button" id="toJournal" hidden data-track="demo_to_journal">OK, FINE. WRITE IT DOWN ↓</button>
           </div>
         </div>
@@ -397,32 +770,26 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
             <b id="ringNum">15</b>
           </div>
           <div>
-            <span class="box__big" id="boxBig">ARMED.</span>
-            <span class="mono" id="boxSmall">3 TRADES LEFT</span>
+            <span class="box__big" id="boxBig">UNSEALED.</span>
+            <span class="mono" id="boxSmall">SET YOUR RULES</span>
           </div>
         </div>
         <div class="box__body">
-          <div class="rows" id="boxRules">
-            <div>Risk / trade <b>$100</b></div>
-            <div>Max loss <b>$200</b></div>
-            <div>Profit target <b>+$300</b></div>
-            <div>Max trades <b>3</b></div>
-          </div>
-          <p class="rows rows--one" id="boxLog" hidden><span>Cheat attempts logged</span> <b id="logN">0</b></p>
-          <p class="small box__hint" id="boxHint" hidden>The way back in: wait out the cooldown, then write it down.</p>
+          <div class="rows" id="boxRules"></div>
+          <p class="rows rows--one" id="boxLog" hidden><span>Cheat attempts</span> <b id="logN">0</b></p>
+          <p class="small box__hint" id="boxHint" hidden>No unlock button. The lock ends at the day reset. In this demo, a day is 15 seconds.</p>
           <form id="journal" hidden novalidate>
             <label class="display fs-l" for="journalTxt">What happened?</label>
             <textarea class="input" id="journalTxt" placeholder="What did you tell yourself before that last trade?" aria-describedby="journalHelp"></textarea>
             <p class="small" id="journalHelp">At least 15 characters. Stays in your browser.</p>
-            <button class="btn btn--block" type="submit" data-track="demo_journal">UNLOCK</button>
+            <button class="btn btn--block" type="submit" data-track="demo_journal">START A NEW DAY</button>
           </form>
           <div class="kjres" id="demoDone" hidden tabindex="-1">
             <p class="display fs-l" id="resLine">YOU TRIED 0 CHEATS.</p>
             <div class="kjplan" id="resPlan" hidden></div>
             <p class="kjres__score"><span><span id="resLblA">KILLJOY</span> <b id="resKj">0</b></span><span><span id="resLblB">You</span> <b id="resYou">0</b></span></p>
-            <p class="small">That was a simulation. The real one sits on your desk.</p>
-            <a class="btn btn--block" href="#reserve" data-action="reserve" data-track="demo_reserve"><span data-cta-label>RESERVE YOUR NUMBER</span></a>
-            <p class="risk">Pre-order. Ships <span data-cfg="shipWindow">about mid February 2027</span>. <span data-cfg="deposit">$25</span> refundable.</p>
+            <p class="small">That was a simulation. The real one runs as a service on your PC.</p>
+            <a class="btn btn--block" href="#get" data-track="demo_get">GET KILLJOY FREE</a>
             <p class="kjres__row">
               <button class="link" type="button" id="demoShare" data-track="demo_share">Share</button>
               <button class="link" type="button" id="demoReset" data-track="demo_reset">Run it again</button>
@@ -433,264 +800,90 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
     </div>
 
     <p class="small demo__fine reveal">
-      Simulated, fake money, random outcomes. Demo cooldown is 15 seconds; yours is what you set. Tamper evident, not tamper proof: bypassing takes longer than the urge, and every attempt is logged and sent to your partner.
+      Simulated, fake money, random outcomes. In the demo the day resets after 15 seconds. The real lock holds until your day reset. The real service is built to outlast the urge, not to beat a determined administrator.
     </p>
   </div>
 </section>
 
 <!-- =====================================================================
-     5. WHY A BOX BEATS SOFTWARE
+     8. GET IT
      ===================================================================== -->
-<section class="section" id="why" aria-labelledby="whyH" data-glow="80% 30% .5">
+<section class="section" id="get" aria-labelledby="getH" data-glow="50% 20% 1">
   <div class="wrap">
     <div class="section__head reveal">
-      <p class="label">WHY A BOX</p>
-      <h2 class="display fs-xl" id="whyH">SOFTWARE HAS AN <em>OFF SWITCH.</em></h2>
-      <p class="lede">Tilted you knows where it is. A box on your desk doesn't have one.</p>
+      <p class="label">GET IT · WINDOWS 10 AND 11</p>
+      <h2 class="display fs-xl" id="getH">SEAL YOUR RULES <em>BEFORE THE NEXT SESSION.</em></h2>
+      <p class="lede">The code is public. Read it, build it, or get the free app by email.</p>
     </div>
 
-    <ol class="reasons reveal">
-      <li><span class="mono green">01</span><h3 class="display fs-l">You can't undo it in the moment.</h3><p>The unlock lives in the hardware.</p></li>
-      <li><span class="mono green">02</span><h3 class="display fs-l">It tells your partner.</h3><p>Every lock and every bypass attempt. Free.</p></li>
-      <li><span class="mono green">03</span><h3 class="display fs-l">PC and every platform. One device.</h3><p>MT5 fully enforced. Any platform locked.</p></li>
-    </ol>
-
-    <div class="tablewrap reveal" tabindex="0" role="region" aria-label="Comparison table, scrolls sideways on small screens">
-      <table class="compare">
-        <thead>
-          <tr>
-            <th scope="col"><span class="sr-only">Question</span></th>
-            <th scope="col">Phone blocker <small>ABOUT $59</small></th>
-            <th scope="col">Software lockout <small>$10 TO $30 A MONTH</small></th>
-            <th scope="col">Prop firm lockout <small>FREE</small></th>
-            <th scope="col" class="kj">KILLJOY. <small>$119 TO $149, ONCE</small></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Knows your rules</th><td>No</td><td>Yes</td><td>Yes</td><td class="kj">Yes</td></tr>
-          <tr><th scope="row">Every platform and firm</th><td>No</td><td>No</td><td>No</td><td class="kj">Yes. Full Rulebook on MT5</td></tr>
-          <tr><th scope="row">Can tilted you undo it?</th><td>Emergency unlock</td><td>Uninstall</td><td>Varies</td><td class="kj">Not in the moment. Logged</td></tr>
-          <tr><th scope="row">Ongoing cost</th><td>None</td><td>$120 to $360 a year</td><td>None</td><td class="kj">None for the lock</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="mono scrollhint">← Swipe the table →</p>
-    <p class="small table__note">Our own look at typical products in each category, November 2026. Products vary. If your prop firm gives you a lockout, use it.</p>
-  </div>
-</section>
-
-<!-- =====================================================================
-     6. THE RULEBOOK, under the eye
-     ===================================================================== -->
-<section class="section rulebook" id="rulebook" aria-labelledby="rbH" data-glow="76% 40% 0">
-  <!-- backdrop: js/pyramid-scene.js mounts here, loaded lazily by js/main.js -->
-  <div class="rulebook__sky" data-pyramid-scene aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="rulebook__in">
-      <div class="section__head reveal">
-        <p class="label">THE RULEBOOK</p>
-        <h2 class="display fs-xl" id="rbH">YOUR PLAN. <em>ENFORCED.</em></h2>
-        <p class="lede">Write your rules calm. Break one and the charts close.</p>
-      </div>
-
-      <div class="sess reveal">
-        <div class="sess__screen" id="sess" role="timer" aria-label="Simulated device screen: countdown to the next New York session">
-          <span class="sess__a" id="sessA">NY SESSION STARTS IN</span>
-          <b class="sess__t" id="sessT">0H 00M 00S</b>
-          <svg class="icon sess__lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.75" y="11" width="14.5" height="9.5"/><path d="M12 14.5v2.5"/></svg>
-          <span class="sess__sim">SIMULATED</span>
-        </div>
-        <p class="display fs-l sess__line">Outside your sessions, <em>it stays shut.</em></p>
-      </div>
-
-      <ul class="rules reveal" aria-label="Rules you can set">
-        <li><span>MAX DAILY LOSS</span><i></i><b>MT5: AUTO</b></li>
-        <li><span>MAX TRADES A DAY</span><i></i><b>MT5: AUTO</b><b class="dial">ANY PLATFORM: DIAL</b></li>
-        <li><span>LOSSES IN A ROW</span><i></i><b>MT5: AUTO</b></li>
-        <li><span>SESSION HOURS</span><i></i><b>MT5: AUTO</b><b class="dial">ANY PLATFORM: DIAL</b></li>
-        <li><span>STOP LOSS ON EVERY TRADE</span><i></i><b>MT5: AUTO</b></li>
-        <li><span>RISK PER TRADE</span><i></i><b>MT5: AUTO</b></li>
-        <li><span>ONLY YOUR SYMBOLS</span><i></i><b>MT5: AUTO</b></li>
-        <li><span>NO TRADING THE NEWS</span><i></i><b>MT5: AUTO</b></li>
-        <li><span>NO AVERAGING DOWN</span><i></i><b>MT5: AUTO</b></li>
-      </ul>
-
-      <dl class="rows rows--notes reveal">
-        <div><dt>Templates</dt><dd>Start from a template. Or write your own rules.</dd></div>
-        <div><dt>Custom</dt><dd>Two kinds: enforced, and honour rules you confirm at the device.</dd></div>
-        <div><dt>Live prices</dt><dd>From your own MT5 feed. Hidden while locked.</dd></div>
-        <div><dt>Platforms</dt><dd>On MT5, at launch, every rule is automatic. On any other platform: max trades (one dial click per trade) and session hours, plus the lock, checklist, tracker and kill switch.</dd></div>
-        <div><dt>Sealing</dt><dd>Seal it with a dial hold at the device. Tightening applies at once. Loosening waits 24 hours and the next daily reset, and your partner is told.</dd></div>
-        <div><dt>Clean trades</dt><dd>Celebrated. A clean loss is a good trade. Process over P&amp;L.</dd></div>
-        <div><dt>Your data</dt><dd>Your data stays yours. Stored encrypted on your PC and the device. Export to Excel or CSV anytime. Optional daily or weekly report to your email.</dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
-
-<!-- =====================================================================
-     7. WHY: not about one more trade
-     ===================================================================== -->
-<section class="section about" id="about" aria-labelledby="aboutH" data-glow="50% 50% .9">
-  <div class="wrap">
-    <div class="radial">
-      <svg class="radial__spokes" aria-hidden="true"></svg>
-      <h2 class="display fs-xl radial__c" id="aboutH">Trading isn't about <em>one more trade.</em> It's about:</h2>
-      <ul class="radial__items">
-        <li>protecting the&nbsp;account</li>
-        <li>sleeping after a&nbsp;red&nbsp;day</li>
-        <li>stopping when the&nbsp;plan says&nbsp;stop</li>
-        <li>trading 2&nbsp;hours, not&nbsp;12</li>
-        <li>the same trader after&nbsp;a&nbsp;loss</li>
-        <li>a plan you actually&nbsp;follow</li>
-        <li>a journal you're not ashamed&nbsp;of</li>
-        <li>walking away at&nbsp;2:47pm</li>
-        <li>your rules, not&nbsp;your&nbsp;mood</li>
-        <li>being flat by&nbsp;choice</li>
-      </ul>
-    </div>
-    <p class="mono green about__foot reveal">None of that is a strategy. All of it is stopping on time.</p>
-  </div>
-</section>
-
-<!-- =====================================================================
-     8. THE OFFER: Batch 001. Countdown, numbers, ticket.
-     ===================================================================== -->
-<section class="section offer" id="reserve" aria-labelledby="resH" data-glow="50% 20% 1">
-  <div class="wrap">
-    <div class="section__head reveal">
-      <p class="label">BATCH 001 · FOUNDER EDITION · NEVER REPRINTED</p>
-      <h2 class="display fs-xl" id="resH">50 UNITS. <em>PICK YOURS.</em></h2>
-      <p class="lede">Printed, built by hand, numbered. Costs less than most eval resets.</p>
-    </div>
-
-    <div class="grid droprow reveal">
-      <div class="c-7">
-        <p class="mono">Public drop · <span data-cfg="dropLabel">WED 16 DEC 2026 · 7PM UK</span></p>
-        <div class="count" id="count" role="timer" aria-label="Time until the public drop">
-          <div class="count__cell"><b data-count="d">00</b><span>DAYS</span></div>
-          <div class="count__cell"><b data-count="h">00</b><span>HRS</span></div>
-          <div class="count__cell"><b data-count="m">00</b><span>MIN</span></div>
-          <div class="count__cell"><b data-count="s">00</b><span>SEC</span></div>
-        </div>
-        <p class="small" data-drop-local></p>
-      </div>
-      <div class="claimed c-5">
-        <p class="claimed__top"><b class="num"><span data-claimed>0</span> / <span data-batch-size>50</span></b><span class="mono">numbers claimed</span></p>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" aria-label="Numbers claimed in Batch 001" id="bar">
-          <div class="bar__fill" id="barFill"></div>
-        </div>
-        <p class="small">Real count. No invented scarcity. Never reprinted.</p>
-      </div>
-    </div>
-
-    <div class="grid pick">
-      <div class="c-7 reveal">
-        <h3 class="label" id="pickH">01 / PICK YOUR NUMBER</h3>
-        <div class="grid50" id="grid50" role="group" aria-labelledby="pickH"></div>
-        <noscript><p>Turn on JavaScript to pick a number, or message @wealthybruvs on Instagram.</p></noscript>
-        <div class="legend" aria-hidden="true">
-          <span><i></i> Free</span><span><i class="l2"></i> Yours</span><span><i class="l3"></i> Taken</span>
-        </div>
-        <p class="small pick__note">It appears on the device above, and on your ticket.</p>
-      </div>
-
-      <div class="card card--live ticket c-5 reveal" id="ticket">
-        <p class="label">02 / YOUR TICKET</p>
-        <div class="ticket__plate" id="plate">
-          <span class="mono">KILLJOY. · BATCH 001 · ONE MORE TRADE</span>
-          <span class="num" id="plateNum">No. ___</span>
-          <span class="mono">of 050</span>
-        </div>
-        <p class="anchor anchor--big"><s data-cfg="retailPrice">$149</s> <b data-cfg="activePrice">$119</b> <span><span data-cfg="deposit">$25</span> today, refundable</span></p>
-        <dl class="rows">
-          <div><dt>Refundable deposit, today</dt><dd data-cfg="deposit">$25</dd></div>
-          <div><dt>Balance, due <span data-cfg="balanceDue">Tue 15 Dec 2026, 7pm UK</span></dt><dd data-cfg="balance">$94</dd></div>
+    <div class="grid get">
+      <div class="c-6 get__links">
+        <a class="card card--live getlink reveal" href="https://github.com/zyadhajaji/killjoy" target="_blank" rel="noopener" data-track="get_repo" style="--d:0">
+          <span class="getlink__k">SOURCE</span>
+          <span class="display fs-l">The repository</span>
+          <span class="getlink__d">Rust service, Tauri app, MT5 bridge, MCP server. All of it.</span>
+          <span class="getlink__u">github.com/zyadhajaji/killjoy →</span>
+        </a>
+        <a class="card card--live getlink reveal" href="https://github.com/zyadhajaji/killjoy/releases" target="_blank" rel="noopener" data-track="get_releases" style="--d:1">
+          <span class="getlink__k">DOWNLOADS</span>
+          <span class="display fs-l">Releases</span>
+          <span class="getlink__d">Windows builds are code-signed before they are published. They appear here when they are ready.</span>
+          <span class="getlink__u">github.com/zyadhajaji/killjoy/releases →</span>
+        </a>
+        <a class="card card--live getlink reveal" href="https://github.com/zyadhajaji/killjoy/blob/main/docs/README.md" target="_blank" rel="noopener" data-track="get_docs" style="--d:2">
+          <span class="getlink__k">DOCS</span>
+          <span class="display fs-l">Documentation</span>
+          <span class="getlink__d">Architecture, rules, the app, MT5 setup, the API, MCP, troubleshooting.</span>
+          <span class="getlink__u">github.com/zyadhajaji/killjoy/docs →</span>
+        </a>
+        <dl class="rows rows--notes get__ed reveal">
+          <div><dt>Free</dt><dd>3 rules on at once. 7 days of history. Sealing on screen.</dd></div>
+          <div><dt>Runs on</dt><dd>Windows 10 and 11. The MCP server needs Node.js 18 or later.</dd></div>
         </dl>
-        <fieldset>
-          <legend class="mono">Edition</legend>
-          <div class="cw">
-            <label><input type="radio" name="colourway" value="phosphor" checked><span>Phosphor</span></label>
-            <label><input type="radio" name="colourway" value="pink"><span>Revenge Pink</span></label>
-            <label><input type="radio" name="colourway" value="green"><span>Green Day</span></label>
-            <label><input type="radio" name="colourway" value="lilac"><span>Liquidity</span></label>
-            <label><input type="radio" name="colourway" value="white"><span>Flat White</span></label>
+      </div>
+
+      <div class="card card--live c-6 reveal" id="free">
+        <p class="label">KILLJOY FREE · BY EMAIL</p>
+        <h3 class="display fs-l get__h" id="freeH">Three rules. One lock. <em>Free.</em></h3>
+        <p class="small get__p">Tell us where you trade and we'll email you the download.</p>
+        <form class="form" data-kj-form="app" novalidate aria-labelledby="freeH">
+          <div class="two">
+            <div class="field">
+              <label for="apName">First name</label>
+              <input class="input" id="apName" name="first_name" type="text" autocomplete="given-name" required>
+            </div>
+            <div class="field">
+              <label for="apEmail">Email</label>
+              <input class="input" id="apEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+            </div>
           </div>
-        </fieldset>
-        <label class="check"><input type="checkbox" value="yes" data-dispatch><span>Send me the Dispatch</span></label>
-        <button class="btn btn--block" type="button" data-action="reserve" data-track="ticket_reserve"><span data-cta-label>RESERVE YOUR NUMBER</span></button>
-        <p class="risk">Pre-order. Ships <span data-cfg="shipWindow">about mid February 2027</span>. <span data-cfg="deposit">$25</span> refundable anytime before it ships.</p>
-        <p class="small" id="ticketNote"></p>
+          <fieldset class="field">
+            <legend>Where do you trade?</legend>
+            <div class="opts opts--2">
+              <label class="opt"><input type="radio" name="platform" value="MT5" required><span>MT5</span></label>
+              <label class="opt"><input type="radio" name="platform" value="MT4"><span>MT4</span></label>
+              <label class="opt"><input type="radio" name="platform" value="TradingView"><span>TradingView</span></label>
+              <label class="opt"><input type="radio" name="platform" value="NinjaTrader / Tradovate"><span>Ninja / Tradovate</span></label>
+              <label class="opt"><input type="radio" name="platform" value="AI agent (MCP)"><span>AI agent (MCP)</span></label>
+              <label class="opt"><input type="radio" name="platform" value="Other"><span>Other</span></label>
+            </div>
+          </fieldset>
+          <label class="check check--consent" for="apConsent">
+            <input type="checkbox" id="apConsent" name="consent_app" value="yes" required data-consent>
+            <span>I agree KILLJOY can store these details to send me the download and emails about the app. I can ask for them to be deleted any time.</span>
+          </label>
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form__msg" role="alert"></p>
+          <button class="btn btn--block" type="submit" data-track="app_submit">EMAIL ME THE FREE APP</button>
+          <p class="small">No card. No spam. Unsubscribe in every email.</p>
+        </form>
       </div>
     </div>
-
-    <ol class="dates reveal" aria-label="Batch 001 dates. All times 7pm UK">
-      <li><b>TUE 8 DEC</b><span>Waitlist deposits</span></li>
-      <li><b>THU 10 DEC</b><span>Deposits for everyone</span></li>
-      <li><b>TUE 15 DEC</b><span>Early access. Balance due</span></li>
-      <li class="is-drop"><b>WED 16 DEC</b><span>Public drop</span></li>
-    </ol>
-    <p class="mono dates__note reveal">All at 7pm UK, 2026.</p>
-
-    <!-- waitlist -->
-    <div class="card grid waitlist reveal" id="waitlist">
-      <div class="c-6">
-        <h3 class="display fs-l" id="wlH">Get on the list. <em>Pick first.</em></h3>
-        <p class="small">Deposit link two days early. One reminder. No spam.</p>
-      </div>
-      <form class="form c-6" data-kj-form="waitlist" novalidate aria-labelledby="wlH">
-        <div class="form--row">
-          <div class="field">
-            <label for="wlEmail">Email</label>
-            <input class="input" id="wlEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-          </div>
-          <button class="btn btn--ghost" type="submit" data-track="waitlist_submit">JOIN</button>
-        </div>
-        <label class="check"><input type="checkbox" name="newsletter" value="yes" data-dispatch><span>Send me the Dispatch</span></label>
-        <input type="hidden" name="wanted_number" data-fill="unit">
-        <input type="hidden" name="colourway" data-fill="colourway">
-        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-        <p class="form__msg" role="alert"></p>
-        <p class="small" data-wanted-note></p>
-      </form>
-    </div>
-
-    <!-- what the 50 get: identity -->
-    <h3 class="label sub reveal">WHAT THE 50 KILLJOYS GET</h3>
-    <ol class="stack reveal">
-      <li>A numbered unit. Never reprinted.</li>
-      <li>Lifetime everything: lock, auto detection, full plan.</li>
-      <li>Your name on the Founders Wall. A signed base.</li>
-      <li>First refusal on every future edition.</li>
-      <li>Free partner alerts, like every owner.</li>
-      <li>The 30 day dare: arm it for 30 days, then return it for a refund if you want.</li>
-    </ol>
-
-    <!-- price ladder -->
-    <h3 class="label sub reveal">THE PRICE ONLY GOES ONE WAY</h3>
-    <div class="grid tiers" id="tiers"></div>
-    <p class="small planline reveal">No subscription for the lock. Ever. Partner alerts are free for every owner. The optional plan (<span data-cfg="planMonthly">$12</span> a month or <span data-cfg="planYearly">$99</span> a year) adds auto detection after your first 12 months, reports and stats. Skip it and the lock still works: you click the dial once per trade. Founder units get lifetime everything.</p>
-
-    <p class="small legal reveal">
-      You are placing a refundable <span data-cfg="deposit">$25</span> deposit to reserve a numbered unit from Batch 001. This is a pre-order: KILLJOY is being built, not in stock. Estimated shipping: <span data-cfg="shipWindow">announced before deposits open</span>. Cancel for a full refund at any time before your unit ships. The balance of <span data-cfg="balance">$94</span> is due <span data-cfg="balanceDue">Tue 15 Dec 2026, 7pm UK</span>. Unpaid numbers go back on the board for the public drop. Shipping is charged at cost. Phosphor is the lead edition; the others are optional. "For life" means the life of the product and its service.
-    </p>
-    <p class="small reveal">Not ready for the box? <a href="app.html" data-track="offer_free_app">Start with KILLJOY Free</a>: three rules and the lock on your PC, no card.</p>
   </div>
 </section>
 
 <!-- =====================================================================
-     9. FOUNDER
-     ===================================================================== -->
-<section class="section hatch" aria-labelledby="fH" data-glow="50% 50% .3">
-  <div class="wrap founder reveal">
-    <h2 class="sr-only" id="fH">From the founder</h2>
-    <blockquote class="display fs-xl" id="founderQuote">"I had a lockout. <em>I turned it off.</em>"</blockquote>
-    <cite class="mono"><span id="founderName"></span><a href="https://instagram.com/wealthybruvs" target="_blank" rel="noopener" data-ig data-track="founder_ig">@wealthybruvs</a> · So I built one I can't turn off.</cite>
-  </div>
-</section>
-
-<!-- =====================================================================
-     10. FAQ: the six real objections
+     9. FAQ
      ===================================================================== -->
 <section class="section" id="faq" aria-labelledby="faqH">
   <div class="wrap">
@@ -704,89 +897,47 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
         <div class="a"><p>You do. At 9am. This is for the 2:47pm you, two losses deep.</p></div>
       </details>
       <details>
-        <summary>What happens to my open positions?</summary>
+        <summary>What happens to my open positions when it locks?</summary>
         <div class="a">
-          <p>New entries are blocked and you get 5 minutes to manage or close. Nothing is force closed unless you opt in, and stops resting at your broker stay put.</p>
+          <p>New entries are blocked at once. By default MetaTrader 5 stays open for up to 5 minutes while you still have positions, so you can manage or close them. After that your positions are left alone unless you set it to flatten. Stops resting at your broker stay put.</p>
           <p>You stay responsible for your positions. KILLJOY is not a risk management system and not a substitute for stop orders.</p>
         </div>
       </details>
       <details>
-        <summary>Does it lock my phone?</summary>
-        <div class="a"><p>PC first. Phone locking ships later, with no date until it is tested on real phones. If phone is why you're buying, wait or take the refund.</p></div>
-      </details>
-      <details>
         <summary>Can't I just get round it?</summary>
         <div class="a">
-          <p>Tamper evident, not tamper proof. Determined people can bypass anything. It takes longer than the urge, and every attempt is logged and sent to your partner.</p>
-          <p>Not covered: a device it has never met, or phoning your broker.</p>
+          <p>Not in the moment. The service restarts itself if killed, refuses to stop or uninstall while locked, puts the hosts block back, and the lock survives a reboot.</p>
+          <p>It does not beat the machine's administrator with time on their hands. A browser tab that was already open can keep a live connection. Another computer is not covered.</p>
         </div>
       </details>
       <details>
-        <summary>Which platforms?</summary>
+        <summary>Which platforms does it work with?</summary>
         <div class="a">
-          <p>Full Rulebook on MT5 at launch. Any other platform gets the lock, sessions, checklist and tracker, with the dial counting trades.</p>
-          <ul class="rows compat" id="compat"></ul>
-          <p class="small">"Works with" is not "partnered with". Not affiliated with or endorsed by MetaQuotes, TradingView or any broker or prop firm.</p>
+          <p>The lock closes any trading app on its list and blocks any trading site on its list. You can edit both.</p>
+          <p>Live P&amp;L, trade counts and the per-trade rules need the MetaTrader 5 bridge. AI agents connect through the MCP server, whatever they trade.</p>
+          <p class="small">Not affiliated with or endorsed by MetaQuotes, TradingView or any broker, exchange or prop firm.</p>
         </div>
       </details>
       <details>
-        <summary>When does it ship? Can I get my $25 back?</summary>
-        <div class="a"><p>Estimated <span data-cfg="shipWindow">announced before deposits open</span>. It is being built, not in stock. Your <span data-cfg="deposit">$25</span> comes off the price and is refundable on request, any time before your unit ships.</p></div>
+        <summary>Can I change my rules once they are sealed?</summary>
+        <div class="a"><p>Yes. Stricter applies at once, even while locked. Looser is queued for at least 24 hours and starts at a day reset. You can cancel a queued change.</p></div>
+      </details>
+      <details>
+        <summary>What stops my AI agent rewriting the rules?</summary>
+        <div class="a">
+          <p>Agents can only tighten. Anything looser is refused. Only a human can seal the first rulebook or loosen one, and loosening waits 24 hours.</p>
+          <p>The limit: an agent has to call the check. One that places orders without asking is not stopped by the MCP server. The desktop service is the lock that can't be skipped, and when it locks, agents are blocked too.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Where does my data go?</summary>
+        <div class="a"><p>Nowhere. It stays on your machine, encrypted at rest. Nothing is uploaded. You can export it as CSV, XLSX or JSON whenever you like.</p></div>
+      </details>
+      <details>
+        <summary>What do I get in the free edition?</summary>
+        <div class="a"><p>Three rules on at once, picked from six: max daily loss, max trades a day, losses in a row, trading hours, daily profit target, and a stop loss on every trade. Seven days of history. Sealing on screen. The lock is the same lock.</p></div>
       </details>
     </div>
-  </div>
-</section>
-
-<!-- =====================================================================
-     11. QUIET: Dispatch, ebook, lessons
-     ===================================================================== -->
-<section class="section" id="more" aria-label="Dispatch, ebook and lessons">
-  <div class="wrap grid trio">
-
-    <div class="card c-4 reveal" id="dispatch">
-      <p class="label">KILLJOY DISPATCH</p>
-      <h2 class="display fs-l" id="dpH">New products. Updates. Drops.</h2>
-      <form class="form" data-kj-form="newsletter" novalidate aria-labelledby="dpH">
-        <div class="field">
-          <label for="dpEmail">Email</label>
-          <input class="input" id="dpEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-        </div>
-        <button class="btn btn--ghost btn--block" type="submit" data-track="dispatch_submit">SUBSCRIBE</button>
-        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-        <p class="form__msg" role="alert"></p>
-        <p class="small">Email only. Never sold. Unsubscribe in every email.</p>
-      </form>
-    </div>
-
-    <div class="card c-4 reveal" id="ebook">
-      <p class="label">EBOOK · COMING SOON</p>
-      <div class="book" role="img" aria-label="Mock cover of the Strategy and Risk Management Guide, marked coming soon">
-        <div class="book__cover" aria-hidden="true">
-          <span class="mono">@wealthybruvs</span>
-          <div class="display fs-l book__title">STRATEGY <em>&amp; RISK</em> MANAGEMENT GUIDE</div>
-          <div class="book__dial"></div>
-        </div>
-      </div>
-      <h2 class="sr-only" id="ebH">The <span data-cfg="ebookTitle">Strategy &amp; Risk Management Guide</span></h2>
-      <form class="form" data-kj-form="ebook" novalidate aria-labelledby="ebH">
-        <div class="field">
-          <label for="ebEmail">Email</label>
-          <input class="input" id="ebEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-        </div>
-        <button class="btn btn--ghost btn--block" type="submit" data-track="ebook_submit">TELL ME</button>
-        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-        <p class="form__msg" role="alert"></p>
-        <p class="small">Education only. No signals, no promised results.</p>
-      </form>
-    </div>
-
-    <div class="card c-4 reveal" id="lessons">
-      <p class="label">1:1 WITH THE FOUNDER</p>
-      <h2 class="display fs-l" id="lbH">Want the human version?</h2>
-      <p class="small">Lessons start at <span data-cfg="lessonMinimum">$150</span> per session. Education only, not financial advice.</p>
-      <a class="link" href="lesson.html" data-track="band_lesson">Book a lesson →</a>
-    </div>
-
   </div>
 </section>
 
@@ -797,27 +948,28 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
     <div class="footer__top">
       <div>
         <span class="logo">KILLJOY<span>.</span></span>
-        <p class="mono green">THE HARD STOP FOR YOUR DESK</p>
+        <p class="mono green">THE STOP YOU CAN'T MOVE</p>
       </div>
       <nav aria-label="Footer">
         <a href="#how">How</a>
+        <a href="#rules">Rules</a>
+        <a href="#app">App</a>
+        <a href="#integrations">Integrations</a>
+        <a href="#security">Security</a>
         <a href="#demo">Cheat it</a>
-        <a href="#reserve">Batch 001</a>
+        <a href="#get">Get it</a>
         <a href="#faq">FAQ</a>
-        <a href="#ebook">Ebook</a>
-        <a href="#dispatch">Dispatch</a>
-        <a href="lesson.html">Lessons</a>
-        <a href="intro.html">The intro</a>
-        <a href="app.html">Free app</a>
-        <a href="https://instagram.com/wealthybruvs" target="_blank" rel="noopener" data-ig data-track="footer_ig">Instagram</a>
+        <a href="https://github.com/zyadhajaji/killjoy" target="_blank" rel="noopener" data-track="footer_github">GitHub</a>
+        <a href="https://github.com/zyadhajaji/killjoy/blob/main/docs/README.md" target="_blank" rel="noopener" data-track="footer_docs">Docs</a>
+        <a href="https://github.com/zyadhajaji/killjoy/releases" target="_blank" rel="noopener" data-track="footer_releases">Releases</a>
         <a href="#" data-contact hidden>Contact</a>
         <a href="#" data-motion>Motion: on</a>
       </nav>
     </div>
     <div class="small footer__legal">
-      <p><strong>The boring, important bit.</strong> KILLJOY is a hardware device that restricts access to apps according to limits you set. It is not financial advice, a trading strategy or a risk management system, and it does not guarantee any trading outcome. Trading carries a high risk of loss. You remain responsible for your trades and open positions. Not affiliated with or endorsed by MetaQuotes, TradingView or any broker or prop firm.</p>
-      <p>Device images are 3D renders and the trading demo is simulated. The final unit may differ. Lessons and the ebook are education only and promise no results.</p>
-      <p>If trading is causing you serious harm, a device isn't enough. Please talk to someone you trust or a support service in your country.</p>
+      <p><strong>The boring, important bit.</strong> KILLJOY is software that restricts access to trading apps and sites according to limits you set. It is not financial advice, a trading strategy or a risk management system, and it does not guarantee any trading outcome. Trading carries a high risk of loss. You remain responsible for your trades and open positions. Not affiliated with or endorsed by MetaQuotes, TradingView or any broker, exchange or prop firm.</p>
+      <p>The 3D scenes are visuals and the trading demo is simulated. App screenshots show the Free edition with demo data.</p>
+      <p>If trading is causing you serious harm, software isn't enough. Please talk to someone you trust or a support service in your country.</p>
       <p>© <span data-year>2026</span> KILLJOY. Not financial advice. It's a lock, not a strategy.</p>
     </div>
   </div>
@@ -830,12 +982,6 @@ if (window.KJ_SEQ && window.KJ_SEQ.on) document.write('<script src="js/intro.js"
   a.addEventListener("click", function (e) { e.preventDefault(); try { localStorage.setItem("kj-motion", off ? "on" : "off"); } catch (er) {} location.reload(); });
 })();
 </script>
-
-<!-- sticky mobile CTA: number, countdown, CTA -->
-<div class="sticky" id="sticky">
-  <div class="sticky__txt"><b data-sticky-top>PICK A NUMBER</b><span data-count-mini>...</span></div>
-  <a class="btn" href="#reserve" data-action="reserve" data-track="sticky_reserve"><span data-cta-label>RESERVE YOUR NUMBER</span></a>
-</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

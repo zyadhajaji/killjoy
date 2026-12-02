@@ -1,127 +1,16 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KILLJOY. One more trade.</title>
-<meta name="description" content="KILLJOY. The stop you can't move.">
-<meta property="og:image" content="og.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- KJ INTRO START (head): critical loader CSS + the once-per-session decision. Keep inline, before any script or module. Files: js/loader.js, js/intro.js, css/intro.css -->
-<style>
-.kjl{display:none}
-html.kj-seq,html.kj-seq body{overflow:hidden}
-html.kj-seq .kjl{display:block;position:fixed;inset:0;z-index:1001;background:#000;color:#33ff66;overflow:hidden;cursor:pointer;font:400 min(4.3vw,23px)/1.34 ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.kjl__view{position:absolute;inset:0;animation:kjlF 2.7s steps(1) infinite;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 78%,transparent 95%);mask-image:linear-gradient(transparent,#000 10%,#000 78%,transparent 95%)}
-.kjl__col,.kjl__hi>div{position:absolute;top:0;left:50%;width:34ch;margin-left:-17ch;white-space:pre;will-change:transform;text-shadow:0 0 5px rgba(51,255,102,.8),0 0 18px rgba(51,255,102,.4)}
-.kjl__col{opacity:.74}
-.kjl__hi{position:absolute;left:50%;width:38ch;margin-left:-19ch;top:50%;height:1.34em;overflow:hidden;background:#04220d;color:#eafff0;box-shadow:0 0 0 1px rgba(51,255,102,.45),0 0 26px rgba(51,255,102,.28)}
-.kjl__hi>div{text-shadow:0 0 6px #33ff66,0 0 22px #33ff66}
-.kjl__hi>div>div::after{content:"";display:inline-block;width:.58em;height:1em;margin-left:.4ch;vertical-align:-.14em;background:#33ff66;box-shadow:0 0 12px #33ff66;animation:kjlB .64s steps(1) infinite}
-.kjl::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.34) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 50%,transparent 52%,#000 100%)}
-.kjl__bar{position:absolute;z-index:2;left:0;right:0;bottom:0;margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;font:500 11px/1.7 "Geist Mono",ui-monospace,Consolas,monospace;letter-spacing:.16em;text-shadow:0 0 8px rgba(51,255,102,.6)}
-.kjl__bar b{font-weight:500;display:inline-block;min-width:3ch;text-align:right}
-.kjl__bar small{display:block;font-size:9.5px;color:#1f9e45;text-shadow:none}
-.kjl__line{position:absolute;z-index:3;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#33ff66;box-shadow:0 0 10px #33ff66,0 0 34px rgba(51,255,102,.7);opacity:0}
-@keyframes kjlF{0%{opacity:1}3%{opacity:.8}6%{opacity:1}52%{opacity:.9}55%{opacity:1}}
-@keyframes kjlB{50%{opacity:0}}
-</style>
-<script>
-/* Runs before first paint. Shows the loader + intro once per session, never under reduced motion.
-   Testing only: ?motion=1 ignores reduced motion, ?replay=1 ignores the session rule, ?t=ms freezes the timeline. */
-(function () {
-  var d = document.documentElement, q = location.search, rm = false, seen = "1", f = /[?&]t=(\d+)/.exec(q);
-  d.classList.remove("no-js");
-  var S = window.KJ_SEQ = { on: false, freeze: f ? +f[1] : null };
-  try { rm = (function(){try{return localStorage.getItem("kj-motion")==="off"}catch(e){return false}})(); } catch (e) {}
-  if (/[?&]motion=1/.test(q)) rm = false;
-  if (rm) return;
-  try { seen = sessionStorage.getItem("kj-seq"); sessionStorage.setItem("kj-seq", "1"); } catch (e) { seen = "1"; }
-  seen = null; /* this page always plays */
-  if (!seen) { S.on = true; d.classList.add("kj-seq"); }
-})();
-</script>
-<link rel="stylesheet" href="css/intro.css">
-<!-- KJ INTRO END (head) -->
-<style>
-*{box-sizing:border-box}html,body{margin:0;background:#000;color:#f2f2ee;font-family:"Geist",system-ui,sans-serif}
-.f-end{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px 16px;background:radial-gradient(60% 50% at 50% 55%,rgba(51,255,102,.09),transparent 70%)}
-.f-tag{font:500 12px "Geist Mono",monospace;letter-spacing:.14em;color:#33ff66;margin:0 0 20px}
-.f-h1{font-size:clamp(48px,8vw,120px);line-height:.92;letter-spacing:-.045em;font-weight:700;margin:0}
-.f-h1 span,.f-h1 em{display:block;font-style:normal}.f-h1 em{color:#33ff66;text-shadow:0 0 30px rgba(51,255,102,.5)}
-.f-cta{margin-top:36px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.f-btn{display:inline-flex;align-items:center;height:52px;padding:0 24px;font:500 13px "Geist Mono",monospace;letter-spacing:.1em;text-decoration:none;cursor:pointer;border:1px solid #33ff66;background:#33ff66;color:#000;box-shadow:0 0 26px rgba(51,255,102,.45);transition:box-shadow .15s,transform .15s}
-.f-btn:hover{box-shadow:0 0 44px rgba(51,255,102,.7)}.f-btn:active{transform:translateY(1px)}
-.f-btn--ghost{background:transparent;color:#f2f2ee;border-color:rgba(242,242,238,.5);box-shadow:none}
-.f-btn:focus-visible{outline:2px solid #33ff66;outline-offset:3px}
-.f-note{margin-top:18px;font:400 11px "Geist Mono",monospace;letter-spacing:.08em;color:#6c6e69}
-.f-tag,.f-h1>*,.f-cta,.f-note{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*90ms + 200ms)}
-html:not(.kj-in) .f-tag,html:not(.kj-in) .f-h1>*,html:not(.kj-in) .f-cta,html:not(.kj-in) .f-note{opacity:0;transform:translateY(22px)}
-.f-h1>:nth-child(2){--i:1}.f-h1>:nth-child(3){--i:2}.f-cta{--i:4}.f-note{--i:5}
-</style>
-<script src="js/intro.js" defer></script>
-<script src="js/loader.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KILLJOY</title>
+<link rel="canonical" href="index.html">
+<meta http-equiv="refresh" content="0; url=index.html">
+<script>location.replace("index.html");</script>
+<style>html{background:#000;color:#f2f2ee;font:16px/1.5 system-ui,sans-serif}body{margin:0;padding:24px}a{color:#33ff66}</style>
 </head>
 <body>
-<!-- KJ INTRO START (body): loader "REPETITION" + the container for the intro "THE SPLIT". First page of a session only, 2.4s at most, any key or tap skips. -->
-<div class="kjl" id="kjLoader" aria-hidden="true">
-  <div class="kjl__view"><div class="kjl__col" id="kjlCol"></div><div class="kjl__hi" id="kjlHi"></div></div>
-  <p class="kjl__bar">LOADING RULEBOOK... <b id="kjlPct">0</b>%<small>ANY KEY OR TAP TO SKIP</small></p>
-  <i class="kjl__line"></i>
-</div>
-<div class="kji" id="kjIntro" aria-hidden="true"></div>
-<script>
-(function () {
-  var S = window.KJ_SEQ, d = document, L = d.getElementById("kjLoader");
-  if (!S || !S.on) { if (L) L.parentNode.removeChild(L); return; }
-  /* shown in this order: the list runs backwards because the column moves down */
-  var M = ["Repetition rewires the brain", "The market will be here tomorrow", "Protect the account first", "Your rules or your feelings",
-           "Flat is a position", "One more trade is how it starts", "Same setup. Same size. Same stop."];
-  var R = 12, n = M.length * R, col = d.getElementById("kjlCol"), hi = d.getElementById("kjlHi");
-  var lh = parseFloat(getComputedStyle(col).lineHeight) || 24, k = Math.floor(innerHeight / 2 / lh), h = "", i;
-  for (i = 0; i < n; i++) h += "<div>" + M[Math.floor((((i + R - 1 - k) % n) + n) % n / R)] + "</div>";
-  col.innerHTML = h + h; hi.innerHTML = "<div>" + h + h + "</div>";
-  hi.style.top = k * lh + "px"; hi.firstChild.style.top = -k * lh + "px";
-  function go(el, ease) {
-    try {
-      var a = el.animate([{ transform: "translateY(-50%)" }, { transform: "translateY(0)" }], { duration: n * 130, iterations: Infinity, easing: ease });
-      if (S.freeze != null) { a.pause(); a.currentTime = Math.min(S.freeze, 2400); }
-      return a;
-    } catch (e) {}
-  }
-  S.a = [go(col, "linear"), go(hi.firstChild, "steps(" + n + ",end)")];
-  S.t0 = performance.now();
-  S.skip = function () { S.skipped = 1; if (S.onskip) S.onskip(); };
-  addEventListener("keydown", S.skip, true); L.addEventListener("pointerdown", S.skip);
-  /* if js/loader.js never arrives, get out of the way */
-  if (S.freeze == null) S.safe = setTimeout(function () { if (S.taken) return; d.documentElement.classList.remove("kj-seq"); if (L.parentNode) L.parentNode.removeChild(L); }, 4000);
-})();
-</script>
-<!-- KJ INTRO END (body) -->
-<main class="f-end">
-  <div>
-    <p class="f-tag">BATCH 001 · ONE MORE TRADE</p>
-    <h1 class="f-h1"><span>FOLLOW</span><span>YOUR</span><em>PLAN.</em></h1>
-    <div class="f-cta">
-      <a class="f-btn" href="index.html#reserve" data-enter>RESERVE YOUR NUMBER</a>
-      <button class="f-btn f-btn--ghost" type="button" id="fReplay">WATCH AGAIN</button>
-    </div>
-    <p class="f-note"><a href="index.html" data-enter style="color:inherit">ENTER THE SITE</a> · $25 refundable · ships about mid Feb 2027</p>
-  </div>
-</main>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  var d = document.documentElement;
-  function fin() { d.classList.add("kj-in"); }
-  if (window.KJIntro) window.KJIntro.done.then(fin); else fin();
-  document.addEventListener("kj:intro-done", fin);
-  /* the main site shouldn't replay what they just watched */
-  document.querySelectorAll("[data-enter]").forEach(function (a) { a.addEventListener("click", function () { try { sessionStorage.setItem("kj-seq", "1"); } catch (e) {} }); });
-  document.getElementById("fReplay").addEventListener("click", function () { location.reload(); });
-});
-</script>
+<p>This page has moved. <a href="index.html">Go to KILLJOY</a>.</p>
 </body>
 </html>

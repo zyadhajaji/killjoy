@@ -21,7 +21,7 @@
 
   reason ids: max_loss, max_trades, consec_losses, no_sl, risk, symbol, news, avg_down,
               cooldown, window, kill_switch, unpaired
-  There is deliberately NO unlock control on this page. Unlocking happens at the device.
+  There is deliberately NO unlock control on this page. A lock ends when its reason ends.
 
   Font: VT323 from Google Fonts. For an offline desktop build, bundle the font file and
   swap the <link> below for a local @font-face; the page falls back to a system monospace.
@@ -43,13 +43,13 @@
 
     <dl class="stats" id="stats">
       <div class="row" id="rowRule"><dt id="lblRule">RULE BROKEN</dt><dd id="vRule">MAX DAILY LOSS</dd></div>
-      <div class="row" id="rowPnl"><dt id="lblPnl">DAY P&amp;L</dt><dd id="vPnl">DOWN $210</dd></div>
+      <div class="row" id="rowPnl"><dt id="lblPnl">DAY P&amp;L</dt><dd id="vPnl">DOWN 210</dd></div>
       <div class="row" id="rowTrades"><dt>TRADES</dt><dd id="vTrades">2 OF 3</dd></div>
       <div class="row" id="rowScore"><dt>DISCIPLINE</dt><dd id="vScore">62 / 100</dd></div>
       <div class="row row--big" id="rowCool"><dt id="coolLabel">COOLDOWN</dt><dd id="vCool" role="timer">00:30:00</dd></div>
     </dl>
 
-    <p class="ritual" id="ritual">WALK TO THE DEVICE. WAIT IT OUT. WRITE IT DOWN.</p>
+    <p class="ritual" id="ritual">CLOSE THE CHARTS. WAIT IT OUT. WRITE IT DOWN.</p>
     <p class="fate"><button type="button" id="fate"><span aria-hidden="true">&#9654;</span> <span id="fateTxt">PRESS ANY KEY TO ACCEPT YOUR FATE</span><span class="cursor" aria-hidden="true">_</span></button></p>
     <p class="brand">KILLJOY. THE STOP YOU CAN'T MOVE. <span id="demoTag" hidden>[ SIMULATED ]</span></p>
   </div>

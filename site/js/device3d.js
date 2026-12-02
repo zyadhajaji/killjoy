@@ -117,7 +117,7 @@ export function drawDeviceScreen(canvas, key, t) {
   };
   const head = (right) => { T("KILLJOY.", 14, 18, 11, HEX.greenDim, "left"); T(right, 306, 18, 11, HEX.greenDim, "right"); rule(32); };
   if (mode === "idle") {
-    head("DISARMED");
+    head("NO RULES YET");
     T("DISCIPLINE", 14, 58, 11, HEX.greenDim, "left");
     T("87", 14, 108, 76, HEX.green, "left");
     T("/ 100", 116, 126, 15, HEX.greenDim, "left");
@@ -125,15 +125,15 @@ export function drawDeviceScreen(canvas, key, t) {
     T("4", 306, 100, 44, HEX.green, "right");
     T("CLEAN DAYS", 306, 132, 11, HEX.greenDim, "right");
     rule(160); ticker(182); rule(204);
-    T("TURN THE DIAL TO SET YOUR RULES", 160, 222, 10, HEX.greenDim);
+    T("WRITE YOUR RULES WHILE CALM", 160, 222, 10, HEX.greenDim);
   } else if (mode === "set") {
     head("RULEBOOK");
     T("MAX DAILY LOSS", 160, 66, 13, HEX.greenDim);
     T("$" + parts[1], 160, 124, 78, HEX.green);
     rule(176);
-    T("HOLD THE DIAL TO SEAL", 160, 204, 12, HEX.greenDim);
+    T("SEAL MY RULES", 160, 204, 12, HEX.greenDim);
   } else if (mode === "armed" || mode === "left") {
-    head("NY SESSION");
+    head("EVERY 500 MS");
     if (mode === "armed") { T("ARMED.", 160, 100, 62, HEX.green); T("TRADE YOUR PLAN", 160, 146, 12, HEX.greenDim); }
     else { T(parts[1], 76, 100, 92, HEX.green); T(parts[1] === "1" ? "TRADE" : "TRADES", 136, 84, 22, HEX.green, "left"); T("LEFT TODAY", 136, 112, 13, HEX.greenDim, "left"); }
     rule(168); ticker(190); rule(212);
@@ -145,8 +145,8 @@ export function drawDeviceScreen(canvas, key, t) {
     ys.forEach((y, i) => { const x = 20 + i * 23; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
     g.stroke();
     g.strokeStyle = HEX.green; g.lineWidth = 2; g.shadowColor = HEX.green; g.shadowBlur = 8; g.strokeRect(22, 122, 276, 62); g.shadowBlur = 0;
-    if (mode === "locked") { T("YOU HAVE DIED OF", 160, 142, 15, HEX.green); T("ONE MORE TRADE.", 160, 165, 19, HEX.green); T("COOLDOWN 00:30:00", 160, 212, 14, HEX.green); }
-    else { T("WRITE IT DOWN", 160, 142, 19, HEX.green); T("TO GET BACK IN.", 160, 165, 15, HEX.green); T("AT THE DEVICE", 160, 212, 14, HEX.green); }
+    if (mode === "locked") { T("YOU HAVE DIED OF", 160, 142, 15, HEX.green); T("ONE MORE TRADE.", 160, 165, 19, HEX.green); T("UNTIL THE DAY RESET", 160, 212, 14, HEX.green); }
+    else { T("WRITE IT DOWN", 160, 142, 19, HEX.green); T("TO GET BACK IN.", 160, 165, 15, HEX.green); T("THEN WAIT IT OUT", 160, 212, 14, HEX.green); }
   }
   g.fillStyle = "rgba(0,0,0,.3)";
   for (let y = 0; y < 240; y += 3) g.fillRect(0, y, 320, 1);
@@ -297,9 +297,9 @@ export function createDevice(T, opts = {}) {
     g.strokeStyle = "rgba(242,242,238,.35)"; g.lineWidth = 3; g.strokeRect(6, 6, 564, 180);
     g.fillStyle = HEX.ink; g.textAlign = "center"; g.textBaseline = "middle";
     g.font = "700 40px " + SANS_FONT; g.fillText("KILLJOY", 288, 42);
-    g.font = "500 22px " + MONO_FONT; g.fillText("BATCH 001  ONE MORE TRADE", 288, 92);
+    g.font = "500 22px " + MONO_FONT; g.fillText("RULE ENFORCEMENT", 288, 92);
     g.font = "500 40px " + MONO_FONT;
-    g.fillText(number ? "No. " + ("00" + number).slice(-3) + " of 050" : "No. ___ of 050", 288, 146);
+    g.fillText("FOLLOW YOUR PLAN", 288, 146);
     badgeTex.needsUpdate = true;
   }
   drawBadge();
