@@ -1,8 +1,16 @@
 # KILLJOY
 
+[![CI](https://github.com/zyadhajaji/killjoy/actions/workflows/ci.yml/badge.svg)](https://github.com/zyadhajaji/killjoy/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/zyadhajaji/killjoy?include_prereleases)](https://github.com/zyadhajaji/killjoy/releases)
+![Rust](https://img.shields.io/badge/agent-Rust-orange) ![Tauri](https://img.shields.io/badge/app-Tauri%202-24C8DB) ![MCP](https://img.shields.io/badge/MCP-server-black) ![MT5](https://img.shields.io/badge/MetaTrader-5-blue)
+
 **Rule enforcement for traders and AI trading agents.** You write your trading rules once and
 seal them. KILLJOY watches your account and locks your trading apps and sites when a rule is
 broken. It also gives your AI agents the same rules, through an MCP server.
+
+<p align="center"><img src="docs/images/app-today-locked.png" width="49%" alt="Today screen, locked after the max daily loss"> <img src="docs/images/app-rules.png" width="49%" alt="Rules screen"></p>
+
+**[Documentation](docs/README.md)** · **[Examples](examples/README.md)** · **[MCP for AI agents](docs/mcp.md)** · **[Local API](docs/api.md)** · **[Changelog](CHANGELOG.md)**
 
 ---
 
@@ -82,7 +90,7 @@ Attach `KilljoyBridge` to any chart and enter the bridge token. The app shows it
   rule violations. It never sees your password.
 
 ### Local HTTP API (loopback only)
-Read endpoints are open on loopback. Every write needs the bridge token.
+Read endpoints are open on loopback. Writes carry the bridge token generated at install. Full reference: [docs/api.md](docs/api.md).
 
 | Endpoint | Purpose |
 |---|---|
@@ -138,6 +146,20 @@ claude mcp add killjoy -- node "$PWD/src/index.js"
   DPAPI-wrapped key), and nothing is uploaded. Email reports are off unless you opt in.
 - **The service resists being stopped.** It restarts itself if killed, and refuses to stop while
   a lock is active.
+
+## Documentation
+
+| | |
+|---|---|
+| [Architecture](docs/architecture.md) | Components, enforcement loop, lock states, storage |
+| [Rules reference](docs/rules.md) | Every rule, tighten vs loosen, escalation, templates |
+| [Desktop app](docs/desktop-app.md) | Every screen, step by step |
+| [MetaTrader 5 setup](docs/mt5-setup.md) | Install the bridge, what it reports and enforces |
+| [Local HTTP API](docs/api.md) | Endpoints, auth, request and response examples |
+| [MCP for AI agents](docs/mcp.md) | Client setup, tools, the recommended agent loop |
+| [Troubleshooting](docs/troubleshooting.md) | Common problems and fixes |
+
+**Examples:** MCP client configs, a runnable AI-agent loop, HTTP API scripts and ready-made rulebooks in [`examples/`](examples).
 
 ## Build and test
 
