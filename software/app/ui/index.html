@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KILLJOY Free</title>
+<!--
+  KILLJOY Free, the desktop app window. Runs inside Tauri (src-tauri) and, for development,
+  in any browser through dev-server.mjs (proxies /api to the agent, or fakes it with --mock).
+  Everything the window shows comes from the local agent (killjoy-agent, free build):
+    /v1/state  /v1/stats  /v1/rulebook  /v1/accounts  /v1/edition
+-->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">KILLJOY</span>
+      <span class="brand__ed" id="edTag">FREE</span>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" data-tab="today" aria-current="page">Today</button>
+      <button class="tab" data-tab="rules">Rules</button>
+      <button class="tab" data-tab="history">History</button>
+      <button class="tab" data-tab="connect">Connect</button>
+    </nav>
+    <div class="pill" id="pill" data-state="unknown"><i></i><span id="pillTxt">CONNECTING</span></div>
+  </header>
+
+  <!-- agent not reachable -->
+  <section class="view view--center" id="vOffline" hidden>
+    <p class="eyebrow">AGENT NOT RUNNING</p>
+    <h1 class="h1">THE LOCK ISN'T ON.</h1>
+    <p class="lede">KILLJOY's background service isn't answering. It starts with Windows. If you just installed, restart your PC, or start it from the Start menu: <b>KILLJOY Service</b>.</p>
+    <button class="btn btn--ghost" id="retry">TRY AGAIN</button>
+  </section>
+
+  <!-- TODAY -->
+  <section class="view" id="vToday" hidden>
+    <div class="state" id="state">
+      <p class="eyebrow" id="stEyebrow">TODAY</p>
+      <h1 class="state__word" id="stWord">OPEN</h1>
+      <p class="state__why" id="stWhy">Your rules are sealed. Follow your plan.</p>
+      <div class="state__count" id="stCount" hidden>
+        <span class="mono">UNLOCKS IN</span><b id="stClock">00:00:00</b>
+      </div>
+      <div class="state__act">
+        <button class="btn btn--red" id="openLock" hidden>OPEN THE LOCK SCREEN</button>
+        <button class="btn" id="goSetup" hidden>WRITE YOUR RULES</button>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles">
+      <article class="tile" id="tPnl">
+        <p class="tile__k">DAY P&amp;L</p>
+        <p class="tile__v" id="vPnl">$0</p>
+        <div class="meter" aria-hidden="true"><i id="mPnl"></i></div>
+        <p class="tile__s" id="sPnl">No max loss set</p>
+      </article>
+      <article class="tile" id="tTrades">
+        <p class="tile__k">TRADES</p>
+        <p class="tile__v" id="vTrades">0</p>
+        <div class="dots" id="dTrades" aria-hidden="true"></div>
+        <p class="tile__s" id="sTrades">No trade limit set</p>
+      </article>
+      <article class="tile" id="tStreak">
+        <p class="tile__k">LOSSES IN A ROW</p>
+        <p class="tile__v" id="vStreak">0</p>
+        <div class="dots" id="dStreak" aria-hidden="true"></div>
+        <p class="tile__s" id="sStreak">No streak limit set</p>
+      </article>
+      <article class="tile tile--score">
+        <p class="tile__k">DISCIPLINE</p>
+        <p class="tile__v"><span id="vScore">100</span><small>/100</small></p>
+        <p class="tile__s"><b id="vClean">0</b> clean days in a row</p>
+      </article>
+    </div>
+
+    <div class="strip" id="acctStrip"></div>
+  </section>
+
+  <!-- RULES -->
+  <section class="view" id="vRules" hidden>
+    <div class="head">
+      <div>
+        <p class="eyebrow" id="rbEyebrow">YOUR RULEBOOK</p>
+        <h1 class="h1" id="rbTitle">WRITE YOUR PLAN. <em>CALM.</em></h1>
+        <p class="lede" id="rbLede">Pick up to 3 rules while you're calm. Seal them. Tomorrow's tilted you can't undo them.</p>
+      </div>
+      <div class="budget" id="budget" aria-live="polite"><b id="budgetN">0</b><span>/ 3 RULES</span></div>
+    </div>
+
+    <div class="sealed" id="sealed" hidden>
+      <ul class="sealed__list" id="sealedList"></ul>
+      <div class="sealed__meta mono" id="sealedMeta"></div>
+      <div class="pending" id="pending" hidden>
+        <p><b>LOOSENING QUEUED.</b> <span id="pendingTxt"></span></p>
+        <button class="btn btn--ghost btn--s" id="cancelPending">CANCEL IT</button>
+      </div>
+      <button class="btn btn--ghost" id="editRules">CHANGE MY RULES</button>
+    </div>
+
+    <form class="wizard" id="wizard" hidden>
+      <div class="cards" id="cards"></div>
+      <div class="lockedcard">
+        <p class="mono">+13 RULES WITH THE KILLJOY BOX</p>
+        <p>Risk per trade, max lots, R:R floor, news blackout, no averaging down, symbol list, cooldown after a loss, checklist before every session.</p>
+      </div>
+      <div class="wizard__foot">
+        <p class="small">Tightening a rule works right away. Loosening one waits until the reset after next, at least 24 h, so a bad day can't rewrite your plan.</p>
+        <button type="submit" class="btn" id="sealBtn" disabled>SEAL MY RULES</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="vHistory" hidden>
+    <div class="head">
+      <div>
+        <p class="eyebrow">LAST 7 DAYS</p>
+        <h1 class="h1">THE COST OF <em>BREAKING IT.</em></h1>
+        <p class="lede">Your own trades, split in two: the ones that followed the plan and the ones that didn't.</p>
+      </div>
+    </div>
+    <div class="split">
+      <article class="half">
+        <p class="tile__k">FOLLOWED THE PLAN</p>
+        <p class="half__v up" id="hOkPnl">$0</p>
+        <p class="tile__s"><b id="hOkN">0</b> trades · win rate <b id="hOkWr">-</b></p>
+      </article>
+      <article class="half half--bad">
+        <p class="tile__k">BROKE A RULE</p>
+        <p class="half__v down" id="hBadPnl">$0</p>
+        <p class="tile__s"><b id="hBadN">0</b> trades · win rate <b id="hBadWr">-</b></p>
+      </article>
+    </div>
+    <table class="tbl" id="byRule">
+      <thead><tr><th>RULE</th><th>BROKEN</th><th>TRADES</th><th>COST</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="empty" id="hEmpty">No trades in the last 7 days yet. Connect MetaTrader 5 and they show up here.</p>
+    <div class="upsell">
+      <p><b>Free keeps 7 days.</b> The full version keeps every trade, exports to Excel and shows your best setups.</p>
+      <a class="btn btn--ghost btn--s" href="https://killjoy.example/#offer" target="_blank" rel="noopener" id="upLink">SEE THE BOX</a>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section class="view" id="vConnect" hidden>
+    <div class="head">
+      <div>
+        <p class="eyebrow">PLATFORMS</p>
+        <h1 class="h1">CONNECT <em>METATRADER 5.</em></h1>
+        <p class="lede">KILLJOY reads your trades and P&amp;L from a small bridge in MT5. It never sees your password and can't place trades.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><b>Open MT5.</b> File → Open Data Folder → MQL5 → Experts.</li>
+      <li><b>Copy the bridge in.</b> <button class="link" id="openEa">Show KilljoyBridge.ex5</button> and drop it into that folder.</li>
+      <li><b>Attach it to any chart.</b> Allow Algo Trading. Paste this token when it asks:
+        <span class="token"><code id="token">••••••••</code><button class="link" id="copyToken">Copy</button></span></li>
+      <li><b>Done.</b> Your account appears below within a few seconds.</li>
+    </ol>
+    <h2 class="h2">CONNECTED ACCOUNTS</h2>
+    <div class="accts" id="accts"><p class="empty">Nothing connected yet.</p></div>
+    <h2 class="h2">WHAT GETS LOCKED</h2>
+    <p class="small">While locked: MetaTrader 4/5, cTrader, NinjaTrader, Tradovate, TradingView, Binance, Sierra Chart, Quantower and R Trader are closed, and tradingview.com, binance.com, bybit.com and the usual web terminals stop loading on this PC.</p>
+  </section>
+
+  <!-- seal confirm -->
+  <dialog class="modal" id="sealModal">
+    <form method="dialog">
+      <p class="eyebrow">LAST CHECK</p>
+      <h2 class="h2">SEAL THESE RULES?</h2>
+      <ul class="sealed__list" id="sealPreview"></ul>
+      <p class="small">Once sealed, breaking one locks your trading apps until the next reset. You can make them stricter any time. Making them looser waits 24 h.</p>
+      <div class="modal__act">
+        <button class="btn btn--ghost" value="cancel">NOT YET</button>
+        <button class="btn" value="ok" id="sealOk">SEAL THEM</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

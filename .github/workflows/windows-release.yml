@@ -1,0 +1,91 @@
+# KILLJOY Free: Windows build on a GitHub runner (this PC's Smart App Control blocks compilers).
+#
+# Signing happens on your PC with Certum SimplySign (the key never leaves Certum's cloud and
+# needs the phone code), so a release is two runs with signing in between:
+#
+#   1. Run with stage = binaries   -> draft release "free-vX" gets the unsigned app + agent exes
+#   2. On your PC: software/scripts/sign-release.ps1 -Tag free-vX   (downloads, signs, re-uploads)
+#   3. Run with stage = installer  -> packs the SIGNED exes into the NSIS installer, uploads it
+#   4. On your PC: sign-release.ps1 -Tag free-vX -Installer          (signs the installer)
+#   5. Publish the draft release.
+name: windows-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "binaries | installer"
+        required: true
+        default: binaries
+      tag:
+        description: "release tag, e.g. free-v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            software/desktop-agent
+            software/app/src-tauri
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Agent (free edition) + tests
+        if: inputs.stage == 'binaries'
+        working-directory: software/desktop-agent
+        run: |
+          cargo test --features free
+          cargo build --release --features free
+
+      - name: App exe (no installer yet)
+        if: inputs.stage == 'binaries'
+        working-directory: software/app/src-tauri
+        run: cargo tauri build --no-bundle
+
+      - name: Upload unsigned exes to the draft release
+        if: inputs.stage == 'binaries'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item software/desktop-agent/target/release/killjoy-agent.exe out/
+          Copy-Item software/app/src-tauri/target/release/killjoy-app.exe out/
+          gh release view $env:TAG 2>$null; if ($LASTEXITCODE -ne 0) { gh release create $env:TAG --draft --title "KILLJOY Free $env:TAG" --notes "Draft. Sign before publishing." }
+          gh release upload $env:TAG out/killjoy-agent.exe out/killjoy-app.exe --clobber
+
+      - name: Get the signed exes back
+        if: inputs.stage == 'installer'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory signed | Out-Null
+          gh release download $env:TAG -p "killjoy-agent.exe" -p "killjoy-app.exe" -D signed
+          foreach ($f in Get-ChildItem signed/*.exe) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            if ($s.Status -ne 'Valid') { throw "$($f.Name) is not signed ($($s.Status)). Run sign-release.ps1 first." }
+          }
+          New-Item -ItemType Directory -Force software/desktop-agent/target/release, software/app/src-tauri/target/release | Out-Null
+          Copy-Item signed/killjoy-agent.exe software/desktop-agent/target/release/ -Force
+          Copy-Item signed/killjoy-app.exe software/app/src-tauri/target/release/ -Force
+
+      - name: Installer from the signed exes
+        if: inputs.stage == 'installer'
+        working-directory: software/app/src-tauri
+        run: cargo tauri bundle --bundles nsis
+
+      - name: Upload the unsigned installer
+        if: inputs.stage == 'installer'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem software/app/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item $setup.FullName "KILLJOY-Free-Setup.exe"
+          gh release upload $env:TAG "KILLJOY-Free-Setup.exe" --clobber

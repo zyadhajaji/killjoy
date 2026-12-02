@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "KILLJOY Free",
+  "version": "0.1.0",
+  "identifier": "com.killjoy.free",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "KILLJOY Free",
+        "width": 1040,
+        "height": 720,
+        "minWidth": 860,
+        "minHeight": 600,
+        "center": true,
+        "backgroundColor": "#000000",
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "KILLJOY",
+    "shortDescription": "Follow your plan.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "resources": {
+      "mt5/KilljoyBridge.mq5": "mt5/KilljoyBridge.mq5",
+      "../../desktop-agent/target/release/killjoy-agent.exe": "agent/killjoy-agent.exe",
+      "../../desktop-agent/config/killjoy.example.toml": "agent/killjoy.example.toml",
+      "windows/install-agent.ps1": "agent/install-agent.ps1"
+    },
+    "windows": {
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://time.certum.pl",
+      "nsis": { "installMode": "perMachine", "installerHooks": "windows/hooks.nsh" }
+    }
+  }
+}

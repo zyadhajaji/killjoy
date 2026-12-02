@@ -1,0 +1,125 @@
+/* KILLJOY lock screen: green phosphor CRT. One colour, on purpose. */
+:root {
+  --p: #33ff66;          /* phosphor */
+  --p-mid: #1f9e45;   /* same as --green-dim on the site */
+  --p-dim: #0f6b2a;
+  --p-dark: #062a11;
+  --bg: #000;
+  --glow: 0 0 .28em rgba(51, 255, 102, .75), 0 0 1.1em rgba(51, 255, 102, .35);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--bg); }
+body {
+  color: var(--p);
+  font-family: "VT323", "Lucida Console", "Courier New", ui-monospace, monospace;
+  font-size: clamp(17px, 1.4vmin + 1.25vw + 4px, 34px);
+  line-height: 1.08;
+  overflow: hidden;
+  -webkit-font-smoothing: none;
+  text-transform: none;
+}
+
+.crt {
+  position: relative; height: 100%; min-height: 100%;
+  display: grid; place-items: center;
+  padding: clamp(10px, 3vmin, 40px);
+  /* faint tube glow in the middle of the glass */
+  background: radial-gradient(120% 90% at 50% 45%, #03170a 0%, #010603 55%, #000 100%);
+  overflow: hidden;
+}
+.crt__in {
+  width: min(100%, 60em); max-height: 100%;
+  display: flex; flex-direction: column; gap: .5em;
+  text-shadow: var(--glow);
+  animation: flicker 5.5s steps(1) infinite;
+}
+@keyframes flicker { 0%, 100% { opacity: 1; } 43% { opacity: .96; } 44% { opacity: 1; } 71% { opacity: .93; } 72% { opacity: 1; } 90% { opacity: .97; } 91% { opacity: 1; } }
+
+/* scanlines, a slow rolling band, and the vignette / tube curvature */
+.crt__fx { position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .34) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px),
+    radial-gradient(115% 100% at 50% 50%, transparent 52%, rgba(0, 0, 0, .55) 86%, #000 100%);
+  box-shadow: inset 0 0 12vmin 2vmin #000;
+  border-radius: 3.5vmin;
+}
+.crt__fx::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(51, 255, 102, .055), transparent);
+  animation: roll 7s linear infinite;
+}
+@keyframes roll { from { transform: translateY(-110%); } to { transform: translateY(560%); } }
+
+.scene {
+  display: block; width: 100%; height: auto; aspect-ratio: 256 / 92;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  filter: drop-shadow(0 0 .35em rgba(51, 255, 102, .55));
+  flex: 0 1 auto; min-height: 0;
+}
+
+.deathbox {
+  border: .16em solid var(--p); padding: .16em; box-shadow: var(--glow), inset var(--glow);
+  flex: none;
+}
+.deathbox__txt {
+  margin: 0; border: .08em solid var(--p-mid); padding: .34em .5em .4em;
+  font-weight: 400; font-size: 1.9em; line-height: .98; text-align: center; letter-spacing: .02em;
+  min-height: 2.7em; display: grid; place-items: center;
+  text-wrap: balance;
+}
+.deathbox__txt.type { animation: thump .18s steps(2); }
+@keyframes thump { 0% { transform: translateY(-.12em); opacity: .4; } 100% { transform: none; opacity: 1; } }
+
+.stats { margin: .1em 0 0; display: grid; gap: .04em; flex: none; }
+.row { display: flex; align-items: baseline; gap: .5em; }
+.row dt { flex: none; color: var(--p-mid); }
+.row dt::after { content: ""; }
+.row::before { content: ""; order: 1; flex: 1 1 auto; min-width: 1em; align-self: flex-end; margin-bottom: .28em; border-bottom: .1em dotted var(--p-dim); }
+.row dd { order: 2; margin: 0; text-align: right; }
+.row--big { font-size: 1.35em; margin-top: .12em; }
+.row--big dt { color: var(--p); }
+
+.ritual { margin: .25em 0 0; text-align: center; font-size: 1.12em; letter-spacing: .04em; flex: none; }
+.fate { margin: 0; text-align: center; flex: none; }
+.fate button {
+  font: inherit; color: var(--p); background: none; border: 0; padding: .1em .4em; cursor: pointer;
+  text-shadow: inherit; letter-spacing: .03em;
+}
+.fate button:hover, .fate button:focus-visible { background: var(--p); color: #000; text-shadow: none; outline: none; }
+.cursor { animation: blink 1s steps(2) infinite; margin-left: .15em; }
+@keyframes blink { 50% { opacity: 0; } }
+.brand { margin: 0; text-align: center; color: var(--p-dim); font-size: .8em; letter-spacing: .08em; text-shadow: none; flex: none; }
+[hidden] { display: none !important; }
+
+/* narrow phones */
+@media (max-width: 520px) {
+  .crt { padding: 12px 10px; }
+  .deathbox__txt { font-size: 1.65em; }
+  .fate button { font-size: .92em; }
+}
+
+/* short windows and the website embed: drop the nice to haves so nothing scrolls */
+@media (max-height: 560px) {
+  body { font-size: clamp(15px, 3.4vh, 24px); }
+  #rowScore, .brand { display: none; }
+  .crt__in { gap: .32em; }
+  .deathbox__txt { font-size: 1.5em; min-height: 2.3em; padding: .2em .4em .26em; }
+  .ritual { font-size: 1em; }
+}
+@media (max-height: 400px) {
+  #rowTrades, .fate { display: none; }
+}
+.is-embed .crt__fx { border-radius: 0; box-shadow: inset 0 0 60px 10px #000; }
+.is-embed .crt { padding: 12px 14px; }
+
+.kj-rm .crt__in, .kj-rm .crt__fx::after, .kj-rm .cursor, .kj-rm .deathbox__txt.type { animation: none !important; }
+.kj-rm .crt__fx::after { display: none; }
+
+/* positive screens: same tube, turned up */
+.wintitle { margin: 0; text-align: center; font-size: 1.7em; letter-spacing: .12em; flex: none; animation: winpulse 1.6s steps(2) infinite; }
+@keyframes winpulse { 50% { opacity: .72; } }
+.is-win { --glow: 0 0 .3em rgba(51, 255, 102, .95), 0 0 1.4em rgba(51, 255, 102, .55); }
+.is-win .crt { background: radial-gradient(120% 90% at 50% 40%, #06381a 0%, #021207 55%, #000 100%); }
+.is-win .deathbox { background: rgba(51, 255, 102, .08); }
+@media (max-height: 560px) { .wintitle { font-size: 1.3em; } }
+.kj-rm .wintitle { animation: none; }

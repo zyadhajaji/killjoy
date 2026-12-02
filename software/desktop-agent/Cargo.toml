@@ -1,0 +1,55 @@
+[package]
+name = "killjoy-agent"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "KILLJOY desktop agent: enforces trading rules by locking trading apps/sites while the device says LOCKED"
+publish = false
+
+[[bin]]
+name = "killjoy-agent"
+path = "src/main.rs"
+
+[features]
+default = []
+# BENCH / DEVELOPMENT ONLY. Never enable for a build that leaves the building.
+# With it, an install without a pairing key accepts unsigned UNLOCKED from the device and
+# `device.require_device = false` is honoured. Without it (every release build) no config
+# setting can turn either on: no pairing key = LOCKED ("unpaired").
+bench = []
+# KILLJOY Free: the desktop app without the device. Rules lock the PC on-screen, at most
+# FREE_MAX_RULES rules, FREE_HISTORY_DAYS of history in the stats. Weaker on purpose: the
+# unlock is a screen, not a box, so the user can bypass it more easily. Ships as its own binary.
+free = []
+
+[dependencies]
+aes-gcm = "0.10"
+anyhow = "1"
+chrono = "0.4"
+# IANA time zones with DST for named sessions (London, New York, ...).
+chrono-tz = "0.10"
+hex = "0.4"
+hmac = "0.12"
+log = "0.4"
+rand = "0.8"
+# XLSX export. Pure Rust, no Excel needed. Version not verified against the code yet.
+rust_xlsxwriter = "0.79"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serialport = "4"
+sha2 = "0.10"
+simplelog = "0.12"
+# Pinned: the sysinfo API changes between minor versions (0.30 returns &str from Process::name()).
+sysinfo = "=0.30.13"
+tiny_http = "0.12"
+toml = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.7"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+# Keep symbols/no packing: packed or stripped-and-obfuscated binaries attract AV heuristics.
+strip = "debuginfo"

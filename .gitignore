@@ -1,0 +1,28 @@
+# Internal: plans, research, brand and launch docs, hardware design, screenshots
+MASTER-PLAN.md
+PRODUCT-FACTS.md
+RULEBOOK-SPEC.md
+research/
+brand/
+hardware/
+progress/
+software/SOFTWARE.md
+site/CONVERSION-BRIEF.md
+site/README.md
+
+# Dev-only pages and capture harnesses
+site/_d.html
+site/_m.html
+site/intro-test.html
+site/pyramid-test.html
+site/room-test.html
+
+# Tooling and build output
+.claude/
+node_modules/
+target/
+software/dist/
+software/app/src-tauri/gen/
+.vercel/
+*.log
+.env*

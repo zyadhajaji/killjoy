@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "name": "NY open scalper",
+  "account": {
+    "max_daily_loss": {
+      "amount": 0,
+      "pct": 1.5
+    },
+    "max_trades_per_day": 6,
+    "count_mode": "opened",
+    "max_consecutive_losses": 2,
+    "weekly_loss": {
+      "amount": 0,
+      "pct": 4.0
+    },
+    "daily_profit_target": {
+      "amount": 0,
+      "pct": 1.5
+    },
+    "include_floating": true,
+    "day_reset": "00:00",
+    "week_start": "mon",
+    "windows": [
+      {
+        "name": "NY OPEN",
+        "tz": "America/New_York",
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:30",
+        "end": "11:30"
+      }
+    ],
+    "flat_time": "",
+    "flat_time_auto_close": false
+  },
+  "trade": {
+    "allowed_symbols": {
+      "enabled": false,
+      "symbols": [],
+      "auto_close": false
+    },
+    "max_risk": {
+      "pct": 0.5,
+      "amount": 0,
+      "auto_close": false
+    },
+    "max_lots": {
+      "lots": 0,
+      "auto_close": false
+    },
+    "sl_required": {
+      "enabled": true,
+      "grace_s": 30,
+      "auto_close": false
+    },
+    "min_rr": {
+      "ratio": 1.0,
+      "auto_close": false
+    },
+    "max_open_positions": {
+      "count": 1,
+      "auto_close": false
+    },
+    "no_add_to_loser": {
+      "enabled": true,
+      "auto_close": false
+    },
+    "cooldown_after_loss": {
+      "minutes": 10,
+      "auto_close": false
+    },
+    "news_blackout": {
+      "before_min": 5,
+      "after_min": 5,
+      "auto_close": false
+    }
+  },
+  "ritual": {
+    "checklist": [
+      "overnight range marked",
+      "news checked",
+      "size set"
+    ],
+    "a_plus_confirm": false
+  },
+  "escalation": {
+    "steps": [
+      "warn",
+      "cooldown",
+      "day_lock"
+    ],
+    "cooldown_min": 15
+  },
+  "custom": [
+    {
+      "name": "First two hours only",
+      "kind": "enforced",
+      "uses": [
+        "account.windows"
+      ],
+      "text": "",
+      "when": ""
+    },
+    {
+      "name": "A+ setup only",
+      "kind": "honour",
+      "uses": [],
+      "text": "A+ setup only",
+      "when": "trade"
+    }
+  ]
+}

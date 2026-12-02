@@ -1,0 +1,69 @@
+{
+  "sessions": [
+    {
+      "name": "SYDNEY",
+      "tz": "Australia/Sydney",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "start": "08:00",
+      "end": "16:00"
+    },
+    {
+      "name": "TOKYO",
+      "tz": "Asia/Tokyo",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "start": "09:00",
+      "end": "15:00"
+    },
+    {
+      "name": "LONDON",
+      "tz": "Europe/London",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "start": "08:00",
+      "end": "16:30"
+    },
+    {
+      "name": "NY",
+      "tz": "America/New_York",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "start": "08:00",
+      "end": "17:00"
+    },
+    {
+      "name": "NY CASH",
+      "tz": "America/New_York",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "start": "09:30",
+      "end": "16:00"
+    }
+  ]
+}

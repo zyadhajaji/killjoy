@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>LOCKED | KILLJOY</title>
+<!--
+  KILLJOY lock screen. Standalone, no build step.
+  Shown full screen by the desktop app when a locked trading app is opened,
+  and embedded (iframe, ?embed=1) by the website demo.
+
+  Feed it state in either of two ways:
+    1. URL params:  index.html?reason=max_loss&until=1797000000000&pnl=-210&trades=2&max_trades=3&score=62&rule=MAX%20DAILY%20LOSS%20%24200
+    2. window.KILLJOY_STATE = { reason, until, pnl, trades, max_trades, score, rule }  (set before lock.js runs)
+  Update it live from the host with:  window.KilljoyLock.update({ until: ..., reason: ... })
+
+  Positive screens:  index.html?mode=win&event=clean_day&streak=7
+    events: clean_trade (add r=1.8), plan_followed, clean_day (add streak=7), milestone (add count=50), kill_switch
+
+  reason ids: max_loss, max_trades, consec_losses, no_sl, risk, symbol, news, avg_down,
+              cooldown, window, kill_switch, unpaired
+  There is deliberately NO unlock control on this page. Unlocking happens at the device.
+
+  Font: VT323 from Google Fonts. For an offline desktop build, bundle the font file and
+  swap the <link> below for a local @font-face; the page falls back to a system monospace.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lock.css">
+</head>
+<body>
+<main class="crt" id="crt" aria-labelledby="deathLine">
+  <div class="crt__in">
+    <p class="wintitle" id="winTitle" hidden></p>
+    <canvas class="scene" id="scene" width="256" height="92" role="img" aria-label="Green pixel art scene"></canvas>
+
+    <div class="deathbox">
+      <h1 class="deathbox__txt" id="deathLine" aria-live="polite">You have died of one more trade.</h1>
+    </div>
+
+    <dl class="stats" id="stats">
+      <div class="row" id="rowRule"><dt id="lblRule">RULE BROKEN</dt><dd id="vRule">MAX DAILY LOSS</dd></div>
+      <div class="row" id="rowPnl"><dt id="lblPnl">DAY P&amp;L</dt><dd id="vPnl">DOWN $210</dd></div>
+      <div class="row" id="rowTrades"><dt>TRADES</dt><dd id="vTrades">2 OF 3</dd></div>
+      <div class="row" id="rowScore"><dt>DISCIPLINE</dt><dd id="vScore">62 / 100</dd></div>
+      <div class="row row--big" id="rowCool"><dt id="coolLabel">COOLDOWN</dt><dd id="vCool" role="timer">00:30:00</dd></div>
+    </dl>
+
+    <p class="ritual" id="ritual">WALK TO THE DEVICE. WAIT IT OUT. WRITE IT DOWN.</p>
+    <p class="fate"><button type="button" id="fate"><span aria-hidden="true">&#9654;</span> <span id="fateTxt">PRESS ANY KEY TO ACCEPT YOUR FATE</span><span class="cursor" aria-hidden="true">_</span></button></p>
+    <p class="brand">KILLJOY. THE STOP YOU CAN'T MOVE. <span id="demoTag" hidden>[ SIMULATED ]</span></p>
+  </div>
+  <div class="crt__fx" aria-hidden="true"></div>
+</main>
+<script src="lock.js"></script>
+</body>
+</html>

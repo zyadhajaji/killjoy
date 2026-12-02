@@ -1,0 +1,4 @@
+/* Geist + Geist Mono (SIL OFL). Loaded from Google Fonts for now; before release, put the
+   woff2 files in this folder and swap this @import for local @font-face rules so the app
+   works offline. Without them the system fallbacks in app.css are used. */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");

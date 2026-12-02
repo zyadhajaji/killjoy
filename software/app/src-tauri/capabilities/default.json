@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The app window and the lock window. The app's own commands (agent, bridge_token, show_lock, reveal) are defined in src/main.rs.",
+  "windows": ["main", "lock"],
+  "permissions": ["core:default"]
+}

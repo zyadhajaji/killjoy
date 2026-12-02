@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Swing, 2 trades a week",
+  "account": {
+    "max_daily_loss": {
+      "amount": 0,
+      "pct": 2.0
+    },
+    "max_trades_per_day": 1,
+    "count_mode": "opened",
+    "max_consecutive_losses": 2,
+    "weekly_loss": {
+      "amount": 0,
+      "pct": 4.0
+    },
+    "daily_profit_target": {
+      "amount": 0,
+      "pct": 0
+    },
+    "include_floating": true,
+    "day_reset": "00:00",
+    "week_start": "mon",
+    "windows": [],
+    "flat_time": "",
+    "flat_time_auto_close": false
+  },
+  "trade": {
+    "allowed_symbols": {
+      "enabled": false,
+      "symbols": [],
+      "auto_close": false
+    },
+    "max_risk": {
+      "pct": 1.0,
+      "amount": 0,
+      "auto_close": false
+    },
+    "max_lots": {
+      "lots": 0,
+      "auto_close": false
+    },
+    "sl_required": {
+      "enabled": true,
+      "grace_s": 30,
+      "auto_close": false
+    },
+    "min_rr": {
+      "ratio": 2.0,
+      "auto_close": false
+    },
+    "max_open_positions": {
+      "count": 2,
+      "auto_close": false
+    },
+    "no_add_to_loser": {
+      "enabled": true,
+      "auto_close": false
+    },
+    "cooldown_after_loss": {
+      "minutes": 240,
+      "auto_close": false
+    },
+    "news_blackout": {
+      "before_min": 30,
+      "after_min": 30,
+      "auto_close": false
+    }
+  },
+  "ritual": {
+    "checklist": [
+      "weekly bias written",
+      "daily levels drawn"
+    ],
+    "a_plus_confirm": false
+  },
+  "escalation": {
+    "steps": [
+      "warn",
+      "cooldown",
+      "day_lock"
+    ],
+    "cooldown_min": 15
+  },
+  "custom": [
+    {
+      "name": "max 2 trades this week",
+      "kind": "honour",
+      "uses": [],
+      "text": "max 2 trades this week",
+      "when": "session"
+    },
+    {
+      "name": "with the weekly trend",
+      "kind": "honour",
+      "uses": [],
+      "text": "with the weekly trend",
+      "when": "trade"
+    }
+  ]
+}

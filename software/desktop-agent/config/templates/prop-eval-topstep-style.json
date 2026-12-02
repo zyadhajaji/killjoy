@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "name": "Prop eval: Topstep style",
+  "account": {
+    "max_daily_loss": {
+      "amount": 1000,
+      "pct": 0
+    },
+    "max_trades_per_day": 8,
+    "count_mode": "opened",
+    "max_consecutive_losses": 3,
+    "weekly_loss": {
+      "amount": 0,
+      "pct": 0
+    },
+    "daily_profit_target": {
+      "amount": 1500,
+      "pct": 0
+    },
+    "include_floating": true,
+    "day_reset": "00:00",
+    "week_start": "mon",
+    "windows": [
+      {
+        "name": "CME",
+        "tz": "America/Chicago",
+        "days": [
+          "sun",
+          "mon",
+          "tue",
+          "wed",
+          "thu"
+        ],
+        "start": "17:00",
+        "end": "15:10"
+      }
+    ],
+    "flat_time": "",
+    "flat_time_auto_close": false
+  },
+  "trade": {
+    "allowed_symbols": {
+      "enabled": false,
+      "symbols": [],
+      "auto_close": false
+    },
+    "max_risk": {
+      "pct": 0,
+      "amount": 0,
+      "auto_close": false
+    },
+    "max_lots": {
+      "lots": 5,
+      "auto_close": false
+    },
+    "sl_required": {
+      "enabled": true,
+      "grace_s": 30,
+      "auto_close": false
+    },
+    "min_rr": {
+      "ratio": 0,
+      "auto_close": false
+    },
+    "max_open_positions": {
+      "count": 1,
+      "auto_close": false
+    },
+    "no_add_to_loser": {
+      "enabled": true,
+      "auto_close": false
+    },
+    "cooldown_after_loss": {
+      "minutes": 10,
+      "auto_close": false
+    },
+    "news_blackout": {
+      "before_min": 0,
+      "after_min": 0,
+      "auto_close": false
+    }
+  },
+  "ritual": {
+    "checklist": [
+      "firm rules re-read",
+      "levels drawn",
+      "flat by 15:10 CT"
+    ],
+    "a_plus_confirm": false
+  },
+  "escalation": {
+    "steps": [
+      "warn",
+      "cooldown",
+      "day_lock"
+    ],
+    "cooldown_min": 15
+  },
+  "custom": [
+    {
+      "name": "Flat before the close",
+      "kind": "enforced",
+      "uses": [
+        "account.windows"
+      ],
+      "text": "",
+      "when": ""
+    }
+  ]
+}

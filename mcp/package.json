@@ -1,0 +1,19 @@
+{
+  "name": "killjoy-mcp",
+  "version": "0.1.0",
+  "description": "KILLJOY for AI trading agents: sealed risk rules your agents must check before every order, plus a discipline journal. MCP server.",
+  "type": "module",
+  "bin": { "killjoy-mcp": "src/index.js" },
+  "main": "src/index.js",
+  "files": ["src", "README.md"],
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["mcp", "trading", "risk-management", "ai-agents", "discipline", "killjoy"],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  }
+}
