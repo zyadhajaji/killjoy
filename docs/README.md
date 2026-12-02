@@ -4,7 +4,7 @@ KILLJOY is rule-enforcement software for traders. You write your trading rules o
 them. A Windows service watches your account and locks your trading apps and sites when a rule is
 broken. An MCP server gives AI trading agents the same discipline.
 
-For a short overview of the project, start with the [root README](../README.md).
+For a short overview of the project, start with the [root README](../README.md). Planned work is in the [roadmap](../ROADMAP.md) and released changes are in the [changelog](../CHANGELOG.md). Copy-and-adapt configs, scripts and rulebooks are in [examples](../examples/README.md).
 
 | Document | What it covers |
 |---|---|

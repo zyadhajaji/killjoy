@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="KILLJOY. Follow your plan.">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#33ff66" stroke-opacity=".07" stroke-width="1"/></pattern>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#33ff66" stop-opacity=".16"/><stop offset="1" stop-color="#33ff66" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1280" height="360" fill="#000"/>
+  <rect width="1280" height="360" fill="url(#g)"/>
+  <ellipse cx="640" cy="180" rx="560" ry="150" fill="url(#glow)"/>
+  <g transform="translate(300 100)">
+    <path d="M30 70V48a30 30 0 0 1 60 0v22" fill="none" stroke="#ff3b3b" stroke-width="12" stroke-linecap="round"/>
+    <rect x="14" y="70" width="92" height="68" rx="12" fill="#ff3b3b"/>
+    <circle cx="60" cy="97" r="9" fill="#000"/>
+    <rect x="56" y="100" width="8" height="20" rx="3" fill="#000"/>
+  </g>
+  <g font-family="Geist, Inter, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif">
+    <text x="440" y="190" font-size="104" font-weight="800" letter-spacing="4" fill="#fff">KILLJOY</text>
+    <rect x="444" y="214" width="72" height="5" fill="#33ff66"/>
+    <text x="444" y="262" font-size="30" font-weight="600" letter-spacing="9" fill="#33ff66">FOLLOW YOUR PLAN.</text>
+  </g>
+  <g stroke="#33ff66" stroke-opacity=".5" stroke-width="2" fill="none">
+    <path d="M24 56V24h32M1256 56V24h-32M24 304v32h32M1256 304v32h-32"/>
+  </g>
+</svg>

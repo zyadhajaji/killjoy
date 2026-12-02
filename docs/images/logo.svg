@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="KILLJOY lock mark">
+  <rect width="128" height="128" rx="24" fill="#000"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="22.5" fill="none" stroke="#33ff66" stroke-opacity=".35" stroke-width="3"/>
+  <path d="M42 58V44a22 22 0 0 1 44 0v14" fill="none" stroke="#ff3b3b" stroke-width="9" stroke-linecap="round"/>
+  <rect x="30" y="58" width="68" height="50" rx="9" fill="#ff3b3b"/>
+  <circle cx="64" cy="78" r="6.5" fill="#000"/>
+  <rect x="61" y="80" width="6" height="14" rx="2" fill="#000"/>
+</svg>
