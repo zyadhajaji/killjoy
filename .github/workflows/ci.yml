@@ -44,6 +44,23 @@ jobs:
       - name: cargo test (free edition)
         run: cargo test --features free
 
+  app-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: software/app/src-tauri
+      - name: cargo check (desktop app)
+        shell: pwsh
+        run: |
+          # The app bundles the agent exe as a resource; a placeholder is enough to type-check.
+          New-Item -ItemType Directory -Force software/desktop-agent/target/release | Out-Null
+          New-Item -ItemType File -Force software/desktop-agent/target/release/killjoy-agent.exe | Out-Null
+          cd software/app/src-tauri
+          cargo check
+
   mcp:
     runs-on: ubuntu-latest
     strategy:
