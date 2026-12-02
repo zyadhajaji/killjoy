@@ -1,5 +1,6 @@
 //! KILLJOY Free, the desktop app. Unprivileged: it only shows things and talks to the agent.
-//! The agent service (software/desktop-agent, built with `--features free`) does the locking:
+//! The agent service (software/desktop-agent, built with `--features free`; a Windows service,
+//! a LaunchDaemon on macOS) does the locking:
 //! it closes trading apps and blocks trading sites. Closing this window changes nothing.
 //!
 //! The web UI (../ui) never sees the bridge token. It calls `agent`, which adds the token to
@@ -131,7 +132,8 @@ fn show_lock(app: AppHandle, query: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
-/// Open Explorer on a bundled file (the MT5 bridge) so the user can drag it into MT5.
+/// Open Explorer (Finder on macOS) on a bundled file (the MT5 bridge) so the user can drag it
+/// into MT5.
 #[tauri::command]
 fn reveal(app: AppHandle, what: String) -> Result<(), String> {
     let rel = match what.as_str() {
@@ -143,7 +145,11 @@ fn reveal(app: AppHandle, what: String) -> Result<(), String> {
     {
         std::process::Command::new("explorer").arg(format!("/select,{}", p.display())).spawn().map_err(|e| e.to_string())?;
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open").arg("-R").arg(&p).spawn().map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = p;
     }
@@ -159,7 +165,7 @@ fn show_main(app: &AppHandle) {
 }
 
 fn main() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![agent, bridge_token, show_lock, reveal])
         .setup(|app| {
             let open = MenuItem::with_id(app, "open", "Open KILLJOY", true, None::<&str>)?;
@@ -191,7 +197,19 @@ fn main() {
                     let _ = w.hide();
                 }
             }
-        })
-        .run(tauri::generate_context!())
-        .expect("error while running KILLJOY");
+        });
+
+    #[cfg(not(target_os = "macos"))]
+    builder.run(tauri::generate_context!()).expect("error while running KILLJOY");
+
+    // macOS: clicking the Dock icon brings the hidden window back.
+    #[cfg(target_os = "macos")]
+    builder
+        .build(tauri::generate_context!())
+        .expect("error while running KILLJOY")
+        .run(|app, event| {
+            if let tauri::RunEvent::Reopen { .. } = event {
+                show_main(app);
+            }
+        });
 }

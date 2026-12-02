@@ -366,6 +366,10 @@
   $("goSetup").addEventListener("click", function () { show("rules"); });
   $("openLock").addEventListener("click", function () { openLock(); });
   $("retry").addEventListener("click", function () { refresh(true); });
+  if (/Macintosh|Mac OS X/.test(navigator.userAgent)) {
+    $("offTxt").textContent = "KILLJOY's background service isn't answering. It starts with your Mac. If you just installed, restart your Mac, or run the installer again.";
+    $("mt5Open").innerHTML = "<b>Open the MT5 Experts folder.</b> In Finder press ⇧⌘G and paste <code>~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Experts</code>";
+  }
 
   function lockParams() {
     var L = lockInfo(), acct = S.accts[0] || {}, rb = sealedRb();

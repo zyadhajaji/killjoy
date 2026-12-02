@@ -1,0 +1,143 @@
+# KILLJOY Free: macOS build on a GitHub runner.
+#
+# Builds the lock service (free edition) and the app as universal binaries (Apple silicon and
+# Intel), packs them into KILLJOY.pkg, installs the package on the runner, checks that the lock
+# service answers, uninstalls, and then (if a tag is given) uploads KILLJOY.pkg to that release
+# and rewrites SHA256SUMS.txt to cover every file of the release.
+name: mac-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag to upload to, e.g. v0.1.1 (empty = build and test only)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            software/desktop-agent
+            software/app/src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tauri CLI
+        run: npm install -g @tauri-apps/cli@^2
+
+      - name: Agent (free edition) + tests
+        working-directory: software/desktop-agent
+        run: |
+          cargo test --features free
+          cargo build --release --features free --target aarch64-apple-darwin
+          cargo build --release --features free --target x86_64-apple-darwin
+          mkdir -p target/release
+          lipo -create -output target/release/killjoy-agent \
+            target/aarch64-apple-darwin/release/killjoy-agent \
+            target/x86_64-apple-darwin/release/killjoy-agent
+          codesign --force --sign - target/release/killjoy-agent
+          lipo -info target/release/killjoy-agent
+          ./target/release/killjoy-agent check --config config/killjoy.example.mac.toml
+
+      - name: App
+        working-directory: software/app/src-tauri
+        run: tauri build --target universal-apple-darwin --bundles app
+
+      - name: Installer package
+        run: |
+          APP="software/app/src-tauri/target/universal-apple-darwin/release/bundle/macos/KILLJOY Free.app"
+          VERSION="$(sed -n 's/^ *"version": *"\(.*\)",*$/\1/p' software/app/src-tauri/tauri.conf.json | head -1)"
+          codesign --verify --deep --strict "$APP"
+          lipo -info "$APP/Contents/MacOS/killjoy-app"
+          sh software/app/src-tauri/macos/build-pkg.sh "$APP" "$VERSION" KILLJOY.pkg
+          ls -l KILLJOY.pkg
+          pkgutil --payload-files KILLJOY.pkg | head -40
+
+      - name: Install test (install, service answers, restart, uninstall)
+        run: |
+          DATA="/Library/Application Support/Killjoy"
+          API=http://127.0.0.1:47600
+          dump() {
+            echo "--- launchctl"; sudo launchctl print system/com.killjoy.agent 2>&1 | head -40 || true
+            echo "--- data"; ls -la "$DATA" "$DATA/bin" 2>&1 || true
+            echo "--- logs"; sudo tail -n 40 /Library/Logs/Killjoy/agent.log /Library/Logs/Killjoy/agent.err.log 2>&1 || true
+            echo "--- install.log"; tail -n 60 /var/log/install.log 2>&1 || true
+          }
+          wait_api() {
+            for i in $(seq 1 40); do curl -fs -m 2 "$API/v1/edition" >/dev/null 2>&1 && return 0; sleep 0.5; done
+            return 1
+          }
+          fail() { echo "FAILED: $1"; dump; exit 1; }
+
+          sudo installer -pkg KILLJOY.pkg -target / || fail "installer"
+          [ -d "/Applications/KILLJOY Free.app" ] || fail "app is not in /Applications"
+          [ -f /Library/LaunchDaemons/com.killjoy.agent.plist ] || fail "LaunchDaemon plist missing"
+          wait_api || fail "agent API not answering"
+
+          EDITION="$(curl -fs "$API/v1/edition")"; echo "edition: $EDITION"
+          [ "$(echo "$EDITION" | jq -r .edition)" = "free" ] || fail "wrong edition"
+          STATE="$(curl -fs "$API/v1/state")"; echo "state: $STATE"
+
+          grep -q 'change-me' "$DATA/killjoy.toml" && fail "bridge token was not generated"
+          TOKEN="$(sed -n 's/^token = "\([0-9a-f]*\)".*/\1/p' "$DATA/killjoy.toml")"
+          [ "${#TOKEN}" = "32" ] || fail "bridge token is not 32 hex characters"
+          [ -r "$DATA/killjoy.toml" ] || fail "config is not readable by the user"
+          [ -w "$DATA/killjoy.toml" ] && fail "config is writable by the user"
+          [ "$(stat -f '%Su:%Lp' "$DATA/killjoy.toml")" = "root:644" ] || fail "config owner/mode"
+          [ "$(stat -f '%Su:%Lp' "$DATA/data.key")" = "root:600" ] || fail "data.key owner/mode"
+
+          # launchd brings the agent back after a kill.
+          sudo pkill -9 -x killjoy-agent || fail "agent process not found"
+          sleep 3
+          wait_api || fail "agent was not restarted by launchd"
+
+          # Installing again (update) keeps the config and the token.
+          sudo installer -pkg KILLJOY.pkg -target / || fail "reinstall"
+          wait_api || fail "agent API not answering after reinstall"
+          grep -q "$TOKEN" "$DATA/killjoy.toml" || fail "token changed on reinstall"
+
+          # The app starts and stays up.
+          open "/Applications/KILLJOY Free.app"
+          sleep 8
+          pgrep -x killjoy-app >/dev/null || fail "app is not running"
+
+          sudo "$DATA/uninstall.sh" || fail "uninstall"
+          sleep 1
+          [ -e /Library/LaunchDaemons/com.killjoy.agent.plist ] && fail "plist left behind"
+          [ -e "/Applications/KILLJOY Free.app" ] && fail "app left behind"
+          pgrep -x killjoy-agent >/dev/null && fail "agent still running after uninstall"
+          [ -f "$DATA/killjoy.toml" ] || fail "config was removed (it must be kept)"
+          echo "install test passed"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KILLJOY-mac
+          path: KILLJOY.pkg
+
+      - name: Upload to the release and refresh SHA256SUMS.txt
+        if: inputs.tag != ''
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "KILLJOY $TAG" --notes "KILLJOY $TAG"
+          fi
+          gh release upload "$TAG" KILLJOY.pkg --clobber
+          mkdir rel
+          gh release download "$TAG" -D rel
+          rm -f rel/SHA256SUMS.txt
+          (cd rel && shasum -a 256 * > ../SHA256SUMS.txt)
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --clobber

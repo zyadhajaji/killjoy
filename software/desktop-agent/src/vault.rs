@@ -56,6 +56,12 @@ fn load_or_create(data_dir: &Path) -> Result<[u8; 32], String> {
     let wrapped = dpapi::protect(&fresh)?;
     std::fs::create_dir_all(data_dir).map_err(|e| e.to_string())?;
     std::fs::write(&path, hex::encode(wrapped)).map_err(|e| format!("writing {}: {e}", path.display()))?;
+    // No DPAPI outside Windows: the file is the key, so only the agent's account may read it.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+    }
     Ok(fresh)
 }
 

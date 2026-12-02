@@ -63,7 +63,11 @@ const DEVICE_UNTIL_HORIZON_S: i64 = 24 * 3600;
 
 /// Terminals that have a bridge plugin. Only these get the flatten window and the
 /// "running without a bridge" check.
+#[cfg(not(target_os = "macos"))]
 const BRIDGED_TERMINALS: [&str; 1] = ["terminal64.exe"];
+/// macOS: MetaTrader 5 is an app bundle that runs terminal64.exe under Wine.
+#[cfg(target_os = "macos")]
+const BRIDGED_TERMINALS: [&str; 2] = ["terminal64.exe", "metatrader 5"];
 
 /// Compile-time switch (Cargo feature `bench`). There is deliberately no runtime equivalent.
 const BENCH: bool = cfg!(feature = "bench");

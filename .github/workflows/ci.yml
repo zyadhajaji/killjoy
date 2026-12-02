@@ -28,6 +28,22 @@ jobs:
       - name: cargo test (free edition)
         run: cargo test --features free
 
+  rust-macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: software/desktop-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: software/desktop-agent
+      - name: cargo test
+        run: cargo test
+      - name: cargo test (free edition)
+        run: cargo test --features free
+
   mcp:
     runs-on: ubuntu-latest
     strategy:

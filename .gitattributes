@@ -1,0 +1,6 @@
+# Shell scripts and launchd files run on macOS: always LF.
+*.sh text eol=lf
+*.plist text eol=lf
+software/app/src-tauri/macos/* text eol=lf
+*.mac.toml text eol=lf
+*.icns binary

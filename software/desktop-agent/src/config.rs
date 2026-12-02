@@ -90,6 +90,14 @@ impl Default for DeviceConfig {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
+const DEFAULT_PROCESSES: &[&str] = &["terminal64.exe", "terminal.exe", "ctrader.exe", "ninjatrader.exe"];
+/// macOS: app names (everything inside "<name>.app" is matched), plus the Windows terminals
+/// that run under Wine.
+#[cfg(target_os = "macos")]
+const DEFAULT_PROCESSES: &[&str] =
+    &["MetaTrader 5", "MetaTrader 4", "terminal64.exe", "terminal.exe", "cTrader", "TradingView"];
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
 pub struct BlocklistConfig {
@@ -101,10 +109,7 @@ pub struct BlocklistConfig {
 impl Default for BlocklistConfig {
     fn default() -> Self {
         Self {
-            processes: ["terminal64.exe", "terminal.exe", "ctrader.exe", "ninjatrader.exe"]
-                .iter()
-                .map(|s| s.to_string())
-                .collect(),
+            processes: DEFAULT_PROCESSES.iter().map(|s| s.to_string()).collect(),
             domains: vec!["tradingview.com".to_string()],
             kill_grace_s: 5,
         }

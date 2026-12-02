@@ -2,9 +2,10 @@
 //!
 //!   killjoy-agent run     [--config <path>]   foreground, logs to the console (development)
 //!   killjoy-agent service [--config <path>]   started by the Windows Service Control Manager
+//!                                             (macOS: by launchd, as a LaunchDaemon)
 //!   killjoy-agent check   [--config <path>] [--rulebook <file.json>]   validate and exit
 //!
-//! Needs Administrator / LocalSystem: it edits the hosts file and terminates processes.
+//! Needs Administrator / LocalSystem (root on macOS): it edits the hosts file and terminates processes.
 //! The tray UI (Tauri) is a separate, unprivileged process and is not part of this skeleton.
 
 mod agent;
@@ -96,8 +97,13 @@ fn run_service(config_path: PathBuf) -> Result<()> {
     service::start(config_path).context("service dispatcher (this command must be started by the SCM)")
 }
 
+/// macOS: started by launchd from /Library/LaunchDaemons/com.killjoy.agent.plist (RunAtLoad,
+/// KeepAlive). No console; everything goes to the log file. launchd restarts the agent if it
+/// is killed, and the lock is persisted, so it is re-applied on the way back up.
 #[cfg(not(windows))]
-fn run_service(_config_path: PathBuf) -> Result<()> {
-    // macOS: launchd runs `killjoy-agent run` from a LaunchDaemon plist with KeepAlive=true.
-    bail!("'service' is Windows-only; on macOS use a LaunchDaemon that runs 'killjoy-agent run'")
+fn run_service(config_path: PathBuf) -> Result<()> {
+    let cfg = Config::load(&config_path)?;
+    init_logging(&cfg.paths.log_file, false);
+    log::info!("killjoy-agent {} (service)", env!("CARGO_PKG_VERSION"));
+    agent::run(cfg, Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)))
 }

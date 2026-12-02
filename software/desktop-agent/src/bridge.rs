@@ -379,6 +379,11 @@ fn resolve_dirs(cfg: &BridgeConfig) -> Vec<PathBuf> {
     if !cfg.mt5_common_dirs.is_empty() {
         return cfg.mt5_common_dirs.iter().filter(|d| d.is_dir()).cloned().collect();
     }
+    scan_dirs()
+}
+
+#[cfg(windows)]
+fn scan_dirs() -> Vec<PathBuf> {
     let drive = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".to_string());
     let users = PathBuf::from(format!("{drive}\\Users"));
     let mut dirs = Vec::new();
@@ -387,6 +392,41 @@ fn resolve_dirs(cfg: &BridgeConfig) -> Vec<PathBuf> {
             let d = e.path().join("AppData").join("Roaming").join("MetaQuotes").join("Terminal").join("Common").join("Files");
             if d.is_dir() {
                 dirs.push(d);
+            }
+        }
+    }
+    dirs
+}
+
+/// macOS: MetaTrader 5 runs under Wine, so `Common\Files` sits inside a Wine prefix in the
+/// user's Library: `~/Library/Application Support/<prefix>/drive_c/users/<name>/AppData/...`
+/// (the MetaTrader 5 app uses `net.metaquotes.wine.metatrader5`). The agent runs as root, so
+/// it scans every home folder.
+#[cfg(not(windows))]
+fn scan_dirs() -> Vec<PathBuf> {
+    scan_wine_prefixes(std::path::Path::new("/Users"))
+}
+
+#[cfg(not(windows))]
+fn subdirs(dir: &std::path::Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .map(|rd| rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect())
+        .unwrap_or_default()
+}
+
+#[cfg(not(windows))]
+fn scan_wine_prefixes(homes: &std::path::Path) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    for home in subdirs(homes) {
+        let support = home.join("Library").join("Application Support");
+        let mut prefixes = subdirs(&support);
+        prefixes.extend(subdirs(&support.join("CrossOver").join("Bottles")));
+        for prefix in prefixes {
+            for user in subdirs(&prefix.join("drive_c").join("users")) {
+                let d = user.join("AppData").join("Roaming").join("MetaQuotes").join("Terminal").join("Common").join("Files");
+                if d.is_dir() {
+                    dirs.push(d);
+                }
             }
         }
     }
@@ -473,5 +513,25 @@ fn read_status_files(dir: &PathBuf, stale_s: u64, shared: &SharedRef) {
         if let Ok(st) = serde_json::from_slice::<AccountStats>(&bytes) {
             ingest(shared, st);
         }
+    }
+}
+
+#[cfg(all(test, not(windows)))]
+mod mac_tests {
+    #[test]
+    fn finds_common_files_inside_wine_prefixes() {
+        let root = std::env::temp_dir().join(format!("killjoy-wine-test-{}", std::process::id()));
+        let tail = "drive_c/users/me/AppData/Roaming/MetaQuotes/Terminal/Common/Files";
+        let a = root.join("me/Library/Application Support/net.metaquotes.wine.metatrader5").join(tail);
+        let b = root.join("me/Library/Application Support/CrossOver/Bottles/MT5").join(tail);
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        std::fs::create_dir_all(root.join("other/Library/Application Support/Something")).unwrap();
+        let mut found = super::scan_wine_prefixes(&root);
+        found.sort();
+        let mut want = vec![a, b];
+        want.sort();
+        assert_eq!(found, want);
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

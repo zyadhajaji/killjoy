@@ -1,0 +1,92 @@
+# KILLJOY desktop agent config for macOS. Installed to
+# /Library/Application Support/Killjoy/killjoy.toml (root writes, everyone reads).
+# The Windows version of this file is killjoy.example.toml.
+
+[device]
+# No verified heartbeat from the device => LOCKED. Release builds always behave as if this is
+# true; `false` is only honoured by a bench build (cargo build --features bench).
+require_device = true
+port = ""                    # "" = auto-detect by USB VID/PID, or force e.g. "/dev/cu.usbmodem101"
+usb_vid = 0x303A             # Espressif. Replace with the real VID/PID of the shipped device.
+usb_pid = 0x1001
+baud = 115200
+heartbeat_timeout_ms = 5000  # device heartbeat is 1 Hz; 5 missed beats = link considered dead
+link_loss_grace_s = 20       # extra grace before a dead link locks (USB hub glitch, sleep/resume)
+# The 32-byte HMAC key normally arrives through pairing (POST /v1/pair, confirm on the dial) and
+# is stored in pairing.key next to the state file. This field is a manual override (hex).
+# No key at all = LOCKED with reason "unpaired" until a device is paired. This also happens
+# after a reinstall that removes pairing.key. Nothing in this file can change that.
+pairing_key_hex = ""
+
+[blocklist]
+# App and process names, case-insensitive. An app name matches every process inside
+# "<name>.app", so "MetaTrader 5" closes the whole MetaTrader 5 app. Windows terminals that run
+# under Wine or CrossOver are matched by their .exe name.
+processes = [
+  "MetaTrader 5",          # the MetaTrader 5 app
+  "MetaTrader 4",
+  "terminal64.exe",        # MetaTrader 5 under Wine / CrossOver
+  "terminal.exe",          # MetaTrader 4 under Wine / CrossOver
+  "cTrader",
+  "TradingView",
+  "Tradovate Trader",
+  "Binance",
+  "MotiveWave",
+]
+# Hosts-file block. No wildcards: every subdomain must be listed. "www." is added automatically
+# for bare domains. Per-broker web terminals (DXtrade, Match-Trader) must be added by the user.
+domains = [
+  "tradingview.com",
+  "topstepx.com",
+  "trader.tradovate.com",
+  "app.ctrader.com",
+  "web.metatrader.app",
+  "binance.com",
+  "bybit.com",
+]
+kill_grace_s = 5             # time between LOCK and killing terminals, so the MT5 EA can flatten first
+
+# The trading rules are not in this file. They are the RULEBOOK: built in the onboarding
+# wizard (POST /v1/rulebook), sealed with a dial hold at the device, stored in rulebook.json
+# next to the state file. See config/rulebook.example.json and SOFTWARE.md section 11.
+# No sealed rulebook = LOCKED ("no_rulebook").
+
+[bridge]
+http_addr = "127.0.0.1:47600"   # "" disables the HTTP bridge
+token = "change-me"             # generated at install; must match the EA input InpToken
+mt5_common_dirs = []            # [] = auto: the MetaTrader Wine prefix in every user's Library (see docs/mt5-setup.md)
+# Open positions when a rule or the kill switch locks (link loss / schedule never flatten):
+#   "flatten"        = close everything at once, then close the terminals
+#   "flatten_window" = block new entries at once; MT5 stays open up to flatten_window_s while
+#                      positions are open so you can exit them; then window_end applies
+#   "leave"          = never touch positions; terminals close after kill_grace_s
+on_lock = "flatten_window"
+flatten_window_s = 300
+window_end = "leave"            # "flatten" = force-close whatever is still open when the window ends
+# Anti-bypass: MT5 running without a reporting KilljoyBridge EA gets closed after bridge_grace_s.
+require_mt5_bridge = true
+bridge_stale_s = 20
+bridge_grace_s = 90
+
+[ticker]
+# Live prices on the device (idle and armed screens): up to 6 symbols, named exactly as in your
+# broker's Market Watch. Streamed from YOUR terminal by the bridge EA and shown only on your own
+# device. Never forwarded while locked. [] = off.
+symbols = ["EURUSD", "GBPUSD", "XAUUSD"]
+
+[reports]
+# Email reports. OFF unless you switch them on; nothing leaves this Mac otherwise.
+enabled = false
+email = ""               # your own address
+daily = true             # daily recap after the day reset
+weekly = true            # weekly report when the week turns
+attach = false           # separate opt-in: attach the CSV / XLSX export
+partner_copy = false     # separate opt-in: copy to your accountability partner
+partner_email = ""
+transport = "relay"      # "relay" (KILLJOY mail relay) or "smtp" (your own server); both are stubs today
+relay_url = ""
+
+[paths]
+state_file = "/Library/Application Support/Killjoy/state.json"
+log_file = "/Library/Logs/Killjoy/agent.log"
+hosts_file = "/etc/hosts"

@@ -35,7 +35,7 @@
   <section class="view view--center" id="vOffline" hidden>
     <p class="eyebrow">AGENT NOT RUNNING</p>
     <h1 class="h1">THE LOCK ISN'T ON.</h1>
-    <p class="lede">KILLJOY's background service isn't answering. It starts with Windows. If you just installed, restart your PC, or start it from the Start menu: <b>KILLJOY Service</b>.</p>
+    <p class="lede" id="offTxt">KILLJOY's background service isn't answering. It starts with Windows. If you just installed, restart your PC, or start it from the Start menu: <b>KILLJOY Service</b>.</p>
     <button class="btn btn--ghost" id="retry">TRY AGAIN</button>
   </section>
 
@@ -159,7 +159,7 @@
       </div>
     </div>
     <ol class="steps">
-      <li><b>Open MT5.</b> File → Open Data Folder → MQL5 → Experts.</li>
+      <li id="mt5Open"><b>Open MT5.</b> File → Open Data Folder → MQL5 → Experts.</li>
       <li><b>Copy the bridge in.</b> <button class="link" id="openEa">Show KilljoyBridge.mq5</button>, drop it into that folder, open it in MetaEditor and press Compile.</li>
       <li><b>Attach it to any chart.</b> Allow Algo Trading. Paste this token when it asks:
         <span class="token"><code id="token">••••••••</code><button class="link" id="copyToken">Copy</button></span></li>

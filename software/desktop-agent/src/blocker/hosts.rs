@@ -11,6 +11,11 @@ use std::process::Command;
 
 const BEGIN: &str = "# >>> KILLJOY BLOCK BEGIN (managed by the KILLJOY agent, rewritten automatically)";
 const END: &str = "# <<< KILLJOY BLOCK END";
+/// Line ending of the hosts file. macOS reads a trailing CR as part of the host name.
+#[cfg(windows)]
+const EOL: &str = "\r\n";
+#[cfg(not(windows))]
+const EOL: &str = "\n";
 
 /// The block we want in the file while locked.
 pub fn render(domains: &[String]) -> String {
@@ -33,12 +38,12 @@ pub fn render(domains: &[String]) -> String {
     }
     let mut out = String::new();
     out.push_str(BEGIN);
-    out.push_str("\r\n");
+    out.push_str(EOL);
     for n in &names {
-        out.push_str(&format!("0.0.0.0 {n}\r\n:: {n}\r\n"));
+        out.push_str(&format!("0.0.0.0 {n}{EOL}:: {n}{EOL}"));
     }
     out.push_str(END);
-    out.push_str("\r\n");
+    out.push_str(EOL);
     out
 }
 
@@ -58,7 +63,7 @@ pub fn strip(content: &str) -> String {
         }
         if !inside {
             out.push_str(line);
-            out.push_str("\r\n");
+            out.push_str(EOL);
         }
     }
     out
@@ -104,6 +109,12 @@ fn flush_dns() {
     if let Err(e) = result {
         log::warn!("DNS flush failed: {e}");
     }
+    // macOS keeps a second cache in mDNSResponder.
+    if cfg!(target_os = "macos") {
+        if let Err(e) = Command::new("killall").args(["-HUP", "mDNSResponder"]).output() {
+            log::warn!("mDNSResponder flush failed: {e}");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -113,15 +124,16 @@ mod tests {
     #[test]
     fn render_adds_www_for_bare_domains_only() {
         let block = render(&["TradingView.com".to_string(), "app.ctrader.com".to_string()]);
-        assert!(block.contains("0.0.0.0 tradingview.com\r\n"));
-        assert!(block.contains("0.0.0.0 www.tradingview.com\r\n"));
-        assert!(block.contains(":: app.ctrader.com\r\n"));
+        assert!(block.contains(&format!("0.0.0.0 tradingview.com{EOL}")));
+        assert!(block.contains(&format!("0.0.0.0 www.tradingview.com{EOL}")));
+        assert!(block.contains(&format!(":: app.ctrader.com{EOL}")));
         assert!(!block.contains("www.app.ctrader.com"));
     }
 
     #[test]
     fn strip_removes_only_our_block() {
-        let original = "127.0.0.1 localhost\r\n# mine\r\n10.0.0.2 nas\r\n";
+        let original = format!("127.0.0.1 localhost{EOL}# mine{EOL}10.0.0.2 nas{EOL}");
+        let original = original.as_str();
         let with_block = format!("{original}{}", render(&["binance.com".to_string()]));
         assert_eq!(strip(&with_block), original);
         assert_eq!(strip(original), original);
@@ -130,14 +142,14 @@ mod tests {
     #[test]
     fn apply_then_remove_roundtrips() {
         let path = std::env::temp_dir().join(format!("killjoy-hosts-test-{}", std::process::id()));
-        std::fs::write(&path, "127.0.0.1 localhost\r\n").unwrap();
+        std::fs::write(&path, format!("127.0.0.1 localhost{EOL}")).unwrap();
         let domains = vec!["bybit.com".to_string()];
         apply(&path, &domains).unwrap();
         assert!(is_applied(&path, &domains));
         apply(&path, &domains).unwrap(); // idempotent
         assert_eq!(read(&path).matches("KILLJOY BLOCK BEGIN").count(), 1);
         remove(&path).unwrap();
-        assert_eq!(read(&path), "127.0.0.1 localhost\r\n");
+        assert_eq!(read(&path), format!("127.0.0.1 localhost{EOL}"));
         let _ = std::fs::remove_file(&path);
     }
 }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["app"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns"],
+    "category": "Finance",
+    "resources": {
+      "../../desktop-agent/target/release/killjoy-agent.exe": null,
+      "../../desktop-agent/config/killjoy.example.toml": null,
+      "windows/install-agent.ps1": null,
+      "../../desktop-agent/target/release/killjoy-agent": "agent/killjoy-agent",
+      "../../desktop-agent/config/killjoy.example.mac.toml": "agent/killjoy.example.toml",
+      "macos/com.killjoy.agent.plist": "agent/com.killjoy.agent.plist",
+      "macos/install-agent.sh": "agent/install-agent.sh",
+      "macos/uninstall.sh": "agent/uninstall.sh"
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": "-"
+    }
+  }
+}
