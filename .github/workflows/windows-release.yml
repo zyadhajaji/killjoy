@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "binaries | installer | unsigned"
+        description: "binaries | installer | build"
         required: true
         default: binaries
       tag:
@@ -87,24 +87,24 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem software/app/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          Copy-Item $setup.FullName "KILLJOY-Free-Setup.exe"
-          gh release upload $env:TAG "KILLJOY-Free-Setup.exe" --clobber
+          Copy-Item $setup.FullName "KILLJOY-Setup.exe"
+          gh release upload $env:TAG "KILLJOY-Setup.exe" --clobber
 
-      # ---------------- unsigned beta: build, pack, install-test, upload ----------------
+      # ---------------- build: pack, install-test, upload (no signing step) ----------------
       - name: Agent (free edition) + tests
-        if: inputs.stage == 'unsigned'
+        if: inputs.stage == 'build'
         working-directory: software/desktop-agent
         run: |
           cargo test --features free
           cargo build --release --features free
 
-      - name: App + NSIS installer (unsigned)
-        if: inputs.stage == 'unsigned'
+      - name: App + NSIS installer
+        if: inputs.stage == 'build'
         working-directory: software/app/src-tauri
         run: cargo tauri build --bundles nsis
 
       - name: Install test (silent install, service answers, uninstall)
-        if: inputs.stage == 'unsigned'
+        if: inputs.stage == 'build'
         shell: pwsh
         run: |
           $setup = Get-ChildItem software/app/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
@@ -141,12 +141,12 @@ jobs:
           if (Get-Service KilljoyAgent -ErrorAction SilentlyContinue) { throw 'service still registered after uninstall' }
           Write-Host 'install test passed'
 
-      - name: Upload unsigned installer to a draft release
-        if: inputs.stage == 'unsigned'
+      - name: Upload the installer to a draft release
+        if: inputs.stage == 'build'
         shell: pwsh
         run: |
           $setup = Get-ChildItem software/app/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          Copy-Item $setup.FullName "KILLJOY-Free-Setup-unsigned.exe"
-          (Get-FileHash "KILLJOY-Free-Setup-unsigned.exe" -Algorithm SHA256).Hash.ToLower() + "  KILLJOY-Free-Setup-unsigned.exe" | Set-Content SHA256SUMS.txt
-          gh release view $env:TAG 2>$null; if ($LASTEXITCODE -ne 0) { gh release create $env:TAG --draft --prerelease --title "KILLJOY Free $env:TAG (beta, unsigned)" --notes "Unsigned beta build." }
-          gh release upload $env:TAG "KILLJOY-Free-Setup-unsigned.exe" SHA256SUMS.txt --clobber
+          Copy-Item $setup.FullName "KILLJOY-Setup.exe"
+          (Get-FileHash "KILLJOY-Setup.exe" -Algorithm SHA256).Hash.ToLower() + "  KILLJOY-Setup.exe" | Set-Content SHA256SUMS.txt
+          gh release view $env:TAG 2>$null; if ($LASTEXITCODE -ne 0) { gh release create $env:TAG --draft --title "KILLJOY $env:TAG" --notes "KILLJOY $env:TAG" }
+          gh release upload $env:TAG "KILLJOY-Setup.exe" SHA256SUMS.txt --clobber

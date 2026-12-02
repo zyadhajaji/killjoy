@@ -5,7 +5,7 @@
 **Sealed trading rules that lock your trading apps when you break them, for human traders and AI trading agents.**
 
 [![CI](https://github.com/zyadhajaji/killjoy/actions/workflows/ci.yml/badge.svg)](https://github.com/zyadhajaji/killjoy/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/zyadhajaji/killjoy?include_prereleases)](https://github.com/zyadhajaji/killjoy/releases)
+[![Release](https://img.shields.io/github/v/release/zyadhajaji/killjoy)](https://github.com/zyadhajaji/killjoy/releases)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
 ![Rust](https://img.shields.io/badge/agent-Rust-orange)
 ![Tauri](https://img.shields.io/badge/app-Tauri%202-24C8DB)
@@ -50,7 +50,7 @@ stricter. They can never make them looser.
 4. **Today:** see whether trading is OPEN or LOCKED, P&L against your max loss, trades left and your discipline score.
 
 If a rule breaks, the lock screen opens and your trading apps close until the countdown reaches the reset.
-Windows installers are published under [Releases](https://github.com/zyadhajaji/killjoy/releases) once code signing is done (see the [roadmap](ROADMAP.md)).
+Download the Windows installer: [**KILLJOY-Setup.exe**](https://github.com/zyadhajaji/killjoy/releases/latest/download/KILLJOY-Setup.exe) (Windows 10 and 11).
 
 **AI agent (MCP)**
 
@@ -237,10 +237,9 @@ cd software/app/src-tauri && cargo tauri build
 cd mcp && npm install && npm test
 ```
 
-Windows releases are built by [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml)
-and code-signed before publishing. [Releases](https://github.com/zyadhajaji/killjoy/releases) has the MCP server
-package and the [desktop app beta installer](https://github.com/zyadhajaji/killjoy/releases/tag/free-v0.1.1-beta)
-(unsigned for now; the code-signed installer is next on the [roadmap](ROADMAP.md)).
+Windows releases are built by [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml).
+The [latest release](https://github.com/zyadhajaji/killjoy/releases/latest) has the desktop installer
+(`KILLJOY-Setup.exe`), the MCP server package (`killjoy-mcp.tgz`) and the examples (`examples.zip`).
 
 ## Roadmap
 
