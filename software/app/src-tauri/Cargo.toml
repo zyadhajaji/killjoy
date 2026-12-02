@@ -1,6 +1,6 @@
 [package]
 name = "killjoy-app"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "KILLJOY Free: the window, tray icon and lock screen. Unprivileged; the agent service does the locking."
 publish = false
