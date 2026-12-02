@@ -556,7 +556,7 @@
     }
     function runTicker() {
       clearInterval(tickTimer); tickTimer = null;
-      if (REDUCED || !visible || !/^(armed|greed|ghost)$/.test(st.phase)) return;
+      if (REDUCED || !visible || document.hidden || !/^(armed|greed|ghost)$/.test(st.phase)) return;
       tickTimer = setInterval(tick, TICK_MS);
     }
 
@@ -928,6 +928,8 @@
     } else { visible = true; }
     if ("ResizeObserver" in window) new ResizeObserver(sizeCanvas).observe(cv.parentNode);
     window.addEventListener("resize", sizeCanvas);
+    window.addEventListener("orientationchange", function () { setTimeout(sizeCanvas, 250); });
+    document.addEventListener("visibilitychange", runTicker);   /* no chart ticks in a hidden tab */
     reset();
     /* testing only: ?demotest=greed plays a forced winner, ?demotest=ghost also presses "one more" */
     var dt = /[?&]demotest=(greed|ghost|trade|plan)/.exec(location.search);
@@ -1000,6 +1002,7 @@
     if (stage) {
       window.addEventListener("scroll", queueStory, { passive: true });
       window.addEventListener("resize", queueStory);
+      window.addEventListener("orientationchange", function () { setTimeout(queueStory, 250); });
       updateStory();
     }
   }

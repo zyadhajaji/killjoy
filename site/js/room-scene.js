@@ -24,6 +24,7 @@
    ========================================================================== */
 import * as THREE from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { tier, governor } from "./perf.js";
 import { HAZE, GRADE, POST_VS } from "./pyramid-scene.js";   // shared fog + clean grade: one world with the Rulebook
 
 const TAU = Math.PI * 2;
@@ -469,6 +470,7 @@ export function mount(container, opts = {}) {
 
   let renderer = null;
   try {
+    if (typeof ResizeObserver === "undefined" || typeof IntersectionObserver === "undefined") throw new Error("no observers");
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
     if (!gl) throw new Error("no webgl2");
     renderer = new THREE.WebGLRenderer({ canvas, context: gl });
@@ -482,7 +484,9 @@ export function mount(container, opts = {}) {
     instances.set(container, inst);
     return inst;
   }
-  const dprCap = 1.5;   // the 1.1 MP budget in layout() is the real limit; phones need more than 1x for the fine line work
+  const TIER = tier(renderer.getContext());
+  const dprCap = TIER === "low" ? 1 : 1.5;   // the 1.1 MP budget in layout() is the real limit; phones need more than 1x for the fine line work
+  const gov = governor({ onScale: () => { layout(); } });
   const trash = [];
 
   const scene = new THREE.Scene();
@@ -556,7 +560,7 @@ export function mount(container, opts = {}) {
   /* post: the Rulebook's clean grade (soft bloom from the target's mip chain, vignette, green push) */
   const rt = new THREE.WebGLRenderTarget(2, 2, {
     type: renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float") ? THREE.HalfFloatType : THREE.UnsignedByteType,
-    samples: mobile ? 0 : 4, depthBuffer: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true
+    samples: mobile || TIER !== "high" ? 0 : 4, depthBuffer: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true
   });
   const postMat = new THREE.ShaderMaterial({
     uniforms: { tD: { value: rt.texture }, uRes: { value: new THREE.Vector2(2, 2) }, uBloom: { value: 0.3 } },
@@ -572,7 +576,7 @@ export function mount(container, opts = {}) {
   let portrait = false, W = 16, H = 9, vw = 1, vh = 1;
   function layout() {
     vw = Math.max(1, stage.clientWidth); vh = Math.max(1, stage.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(1100000 / (vw * vh)));
+    const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(1100000 / (vw * vh))) * gov.scale);
     renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
     const pw = Math.floor(vw * dpr), ph = Math.floor(vh * dpr);
     rt.setSize(pw, ph); postMat.uniforms.uRes.value.set(pw, ph);
@@ -716,15 +720,15 @@ export function mount(container, opts = {}) {
     renderer.setRenderTarget(null); renderer.render(postScene, postCam);
     if (o.debug && !snap) { acc += dt; if (++frames >= 120) { inst.frameMs = acc / frames * 1000; console.log("[room-scene] avg frame " + inst.frameMs.toFixed(2) + " ms"); acc = 0; frames = 0; } }
   }
-  function loop(now) { raf = 0; if (!running) return; draw(now); raf = requestAnimationFrame(loop); }
+  function loop(now) { raf = 0; if (!running) return; gov.sample(now - last); draw(now); raf = requestAnimationFrame(loop); }
   function update() {
-    const should = inView && !document.hidden && !reduced && !disposed;
-    if (should && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
+    const should = inView && !lost && !document.hidden && !reduced && !disposed;
+    if (should && !running) { running = true; last = performance.now(); gov.reset(); raf = requestAnimationFrame(loop); }
     else if (!should && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
-    if (reduced && inView && !disposed) draw();
+    if (reduced && inView && !lost && !disposed) draw();
   }
   const io = new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; update(); });
-  const ro = new ResizeObserver(() => { layout(); if (!running && inView) draw(); });
+  const ro = new ResizeObserver(() => { if (lost) return; layout(); if (!running && inView) draw(); });
   const onVis = () => update();
   const onMove = (e) => {
     const q = e.touches ? e.touches[0] : e; if (!q) return;
@@ -734,15 +738,31 @@ export function mount(container, opts = {}) {
     look.x = par.tx; look.y = -par.ty; look.last = (performance.now() - t0) / 1000;
   };
   const onTilt = (e) => { if (e.gamma == null || e.beta == null) return; look.tilt = [clamp(e.gamma / 35, -1, 1), clamp(-(e.beta - 50) / 40, -1, 1)]; };
-  const onLost = (e) => { e.preventDefault(); running = false; };
-  const onBack = () => { layout(); update(); };
+  /* context loss (Safari, memory pressure): stop drawing, and if the context is not back within a moment show the
+     static grid so the section is never a black hole. A restored context brings the scene back. */
+  let lost = false, lostT = 0, lostFb = null;
+  const onLost = (e) => {
+    e.preventDefault(); lost = true; update();
+    clearTimeout(lostT);
+    lostT = setTimeout(() => {
+      if (!lost || disposed || lostFb) return;
+      lostFb = document.createElement("div"); lostFb.className = "room-scene__fallback"; stage.insertBefore(lostFb, canvas.nextSibling);
+      canvas.style.visibility = "hidden";
+    }, 1200);
+  };
+  const onBack = () => {
+    lost = false; clearTimeout(lostT);
+    if (lostFb) { lostFb.remove(); lostFb = null; }
+    canvas.style.visibility = "";
+    layout(); update(); if (!running && inView) draw();
+  };
 
   const inst = {
     canvas, renderer, frameMs: 0,
     progress: () => pS,
     render(p) { forced = p == null ? null : clamp(p, 0, 1); draw(performance.now(), true); },
     dispose() {
-      disposed = true; update();
+      disposed = true; update(); clearTimeout(lostT); if (lostFb) lostFb.remove();
       io.disconnect(); ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onMove); window.removeEventListener("touchmove", onMove); window.removeEventListener("touchstart", onMove); window.removeEventListener("deviceorientation", onTilt);

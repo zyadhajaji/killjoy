@@ -868,3 +868,74 @@ code { font-family: var(--f-mono); font-size: .92em; color: var(--ink); }
 
 .kj-rm .shots__img { transform: none; }
 @media (max-width: 760px) { .rulebook { padding-top: var(--s-5); } .rulebook__sky { height: 52vh; height: 52svh; margin-bottom: var(--s-5); } }
+
+/* ==========================================================================
+   Every device: fonts without layout shift, touch targets, touch hover, small screens.
+   ========================================================================== */
+/* Fallback faces that take up the same room as Geist and Geist Mono, so text does not move when the
+   web fonts arrive (they load with font-display: swap). Measured: Arial is within about 1% of Geist's width;
+   Menlo and Courier New share Geist Mono's 0.6 em advance. */
+@font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans"), local("Roboto"); size-adjust: 101%; ascent-override: 99.5%; descent-override: 29.2%; line-gap-override: 0%; }
+@font-face { font-family: "Geist Fallback"; font-weight: 600 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"), local("Roboto Bold"); size-adjust: 98.5%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+@font-face { font-family: "Geist Mono Fallback"; src: local("Menlo"), local("Menlo Regular"), local("Courier New"), local("Liberation Mono"), local("Roboto Mono"); size-adjust: 100%; ascent-override: 100.5%; descent-override: 29.5%; line-gap-override: 0%; }
+:root {
+  --f-sans: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --tap: 44px;                                  /* smallest comfortable touch target */
+}
+
+/* no double-tap zoom delay on anything you press */
+button, summary, .btn, .link, label.opt, label.check, [role="tab"] { touch-action: manipulation; }
+/* sideways scrollers stay inside themselves and do not drag the page back or forward (macOS trackpads, iOS) */
+.code__pre, .code__tabs, .shots__nav, .tablewrap { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+img { height: auto; }
+
+/* touch screens: every target is at least 44 px */
+@media (pointer: coarse) {
+  .nav__toggle { min-width: var(--tap); min-height: var(--tap); text-align: right; }
+  .nav .logo { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .term__snd, .code__tabs button, .shots__tab, button.chip { min-height: var(--tap); }
+  button.chip { height: var(--tap); }
+  .link { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .footer nav { gap: 0 var(--s-5); }
+  .footer nav a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .check { min-height: var(--tap); }
+  .check input { width: var(--s-5); height: var(--s-5); }
+  .faq summary { min-height: var(--tap); }
+  .term__sim { display: inline-flex; align-items: center; }
+}
+
+/* touch screens have no hover: a tap must not leave a "hovered" look behind */
+@media (hover: none) {
+  .btn:hover { box-shadow: none; }
+  .btn:focus-visible { box-shadow: var(--glow); }
+  .card--live:hover { box-shadow: none; }
+  .cheat:hover { background: var(--none); color: var(--green); }
+  .cheat:hover::before { color: var(--green-dim); }
+  .cheat.is-tried:hover { color: var(--ink-dim); }
+  .cheat.is-tried:hover::before { color: var(--red); }
+  .cheat:active { background: var(--green-a1); }
+  .eps li:hover { background: var(--none); }
+  .steps li:hover { border-color: var(--line); }
+  .steps li.steps__lock:hover { border-color: var(--line); }
+  .ticker:hover .ticker__track, .locks__belt:hover .locks__track { animation-play-state: running; }
+  .chip:hover { color: var(--ink-dim); border-color: var(--line-2); }
+  .chip[aria-pressed="true"]:hover { color: var(--bg); border-color: var(--green); }
+}
+
+/* very small screens (320 px): nothing may push the page sideways */
+@media (max-width: 360px) {
+  :root { --fs-xxl: 44px; --fs-xl: 30px; }
+  .term__hud b { font-size: var(--fs-m); }
+  .term__actions { flex-wrap: wrap; }
+  .term__actions .btn { flex: 1 1 100%; }
+  .btn { white-space: normal; height: auto; min-height: var(--btn-h); padding-top: var(--s-2); padding-bottom: var(--s-2); line-height: var(--lh-b); }
+  .ladder li { padding: var(--s-3) var(--s-1); letter-spacing: 0; text-align: center; }
+  .verdicts li { grid-template-columns: 1fr; gap: var(--s-1); }
+  .kjplan__row { grid-template-columns: auto 1fr; }
+}
+/* landscape phones: the pinned hero visual must not eat the whole short screen */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .stage__device { position: relative; height: 70vh; height: 70svh; min-height: 220px; }
+  .beat { min-height: 0; }
+}

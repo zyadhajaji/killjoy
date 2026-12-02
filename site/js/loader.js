@@ -48,7 +48,9 @@
     var t = now - S.t0, f = (ready.dom ? 20 : 0) + (ready.fonts ? 30 : 0) + (ready.dev ? 50 : 0);
     /* never ahead of the minimum display time, never stalled: creeps to 90 by the cap */
     var goal = Math.max(Math.min(90, t / CAP * 90), Math.min(f, t / MIN * 100));
-    shown += (goal - shown) * .2; if (goal - shown < .5) shown = goal;
+    /* time based easing: the same speed at 60 Hz and at 120 Hz (ProMotion) */
+    var dt = Math.min(100, now - (tick.last || now)); tick.last = now;
+    shown += (goal - shown) * (1 - Math.pow(.8, dt / 16.67)); if (goal - shown < .5) shown = goal;
     if (pct) pct.textContent = Math.round(shown);
     if ((f >= 100 && t >= MIN) || t >= CAP) { finish(); return; }
     requestAnimationFrame(tick);

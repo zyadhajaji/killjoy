@@ -13,6 +13,7 @@
    (animate even under prefers-reduced-motion; for review only, also ?pyrmotion).
    ========================================================================== */
 import * as THREE from "three";
+import { tier, governor } from "./perf.js";
 
 const TAU = Math.PI * 2;
 const instances = new Map();
@@ -440,6 +441,7 @@ export function mount(container, opts = {}) {
 
   let renderer = null;
   try {
+    if (typeof ResizeObserver === "undefined" || typeof IntersectionObserver === "undefined") throw new Error("no observers");
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
     if (!gl) throw new Error("no webgl2");
     renderer = new THREE.WebGLRenderer({ canvas, context: gl });
@@ -452,7 +454,9 @@ export function mount(container, opts = {}) {
   container.appendChild(canvas);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // shaders author display values directly
   renderer.autoClear = true;
-  const dprCap = mobile ? 1 : 1.5;
+  const TIER = tier(renderer.getContext());
+  const dprCap = mobile || TIER === "low" ? 1 : 1.5;
+  const gov = governor({ onScale: () => { layout(); } });
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 4000);
@@ -497,7 +501,7 @@ export function mount(container, opts = {}) {
   addPyramid(15, 19, -60, -262, -0.26, false, 7);
 
   /* code debris + holographic charts: one instanced draw call each */
-  const N_DEB = mobile ? 28 : 64, N_CH = mobile ? 6 : 8;
+  const N_DEB = mobile || TIER === "low" ? 28 : 64, N_CH = mobile || TIER === "low" ? 6 : 8;
   const atlasC = document.createElement("canvas"); atlasC.width = 1024; atlasC.height = 512;
   const ag = atlasC.getContext("2d"), rects = [];
   const atlas = new THREE.CanvasTexture(atlasC); atlas.colorSpace = THREE.NoColorSpace; atlas.anisotropy = 4;
@@ -577,7 +581,7 @@ export function mount(container, opts = {}) {
   /* post: soft bloom (mip chain of the target), green push, vignette */
   const rt = new THREE.WebGLRenderTarget(2, 2, {
     type: renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float") ? THREE.HalfFloatType : THREE.UnsignedByteType,
-    samples: mobile ? 0 : 4, depthBuffer: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true
+    samples: mobile || TIER !== "high" ? 0 : 4, depthBuffer: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true
   });
   const postMat = new THREE.ShaderMaterial({
     uniforms: { tD: { value: rt.texture }, uRes: { value: new THREE.Vector2(2, 2) }, uBloom: { value: 0.22 } },
@@ -597,7 +601,7 @@ export function mount(container, opts = {}) {
   const euler = new THREE.Euler(0, 0, 0, "YXZ");
   function layout() {
     const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(1100000 / (w * h)));
+    const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(1100000 / (w * h))) * gov.scale);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
@@ -668,12 +672,12 @@ export function mount(container, opts = {}) {
       if (frames >= 120) { inst.frameMs = acc / frames * 1000; console.log("[pyramid-scene] avg frame " + inst.frameMs.toFixed(2) + " ms"); acc = 0; frames = 0; }
     }
   }
-  function tick(now) { raf = 0; if (!running) return; frame(now); raf = requestAnimationFrame(tick); }
+  function tick(now) { raf = 0; if (!running) return; gov.sample(now - last); frame(now); raf = requestAnimationFrame(tick); }
   function update() {
-    const should = inView && !document.hidden && !reduced && !disposed;
-    if (should && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(tick); }
+    const should = inView && !lost && !document.hidden && !reduced && !disposed;
+    if (should && !running) { running = true; last = performance.now(); gov.reset(); raf = requestAnimationFrame(tick); }
     else if (!should && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
-    if (reduced && inView && !disposed) frame(performance.now());
+    if (reduced && inView && !lost && !disposed) frame(performance.now());
   }
   function startSweep() { sweepStart = (performance.now() - t0) / 1000 + 0.35; uSweep.value = 0; swept = true; }
 
@@ -682,14 +686,26 @@ export function mount(container, opts = {}) {
     inView = e.isIntersecting;
     update();
   });
-  const ro = new ResizeObserver(() => { layout(); if (!running && inView) frame(performance.now()); });
+  const ro = new ResizeObserver(() => { if (lost) return; layout(); if (!running && inView) frame(performance.now()); });
   const onVis = () => update();
   const onMove = (e) => {
     const p = e.touches ? e.touches[0] : e; if (!p) return;
     par.tx = (p.clientX / innerWidth) * 2 - 1; par.ty = (p.clientY / innerHeight) * 2 - 1;
   };
-  const onLost = (e) => { e.preventDefault(); running = false; };
-  const onRestored = () => { layout(); update(); };
+  /* context loss (Safari, memory pressure): stop drawing, and if the context is not back within a moment show the
+     static SVG picture of the scene. A restored context brings the live scene back. */
+  let lost = false, lostT = 0, lostFb = null;
+  const onLost = (e) => {
+    e.preventDefault(); lost = true; update();
+    clearTimeout(lostT);
+    lostT = setTimeout(() => { if (!lost || disposed || lostFb) return; lostFb = fallback(container); canvas.style.visibility = "hidden"; }, 1200);
+  };
+  const onRestored = () => {
+    lost = false; clearTimeout(lostT);
+    if (lostFb) { lostFb.remove(); lostFb = null; }
+    canvas.style.visibility = "";
+    layout(); update(); if (!running && inView) frame(performance.now());
+  };
 
   const inst = {
     canvas, renderer, frameMs: 0,
@@ -697,7 +713,7 @@ export function mount(container, opts = {}) {
     /* draw one frame now; st = { align: 0..1, sweep: 0..25 } pins the debris / LED state (review, stills) */
     render(st) { pin = st || null; frame(performance.now()); },
     dispose() {
-      disposed = true; update();
+      disposed = true; update(); clearTimeout(lostT); if (lostFb) lostFb.remove();
       io.disconnect(); ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onMove);

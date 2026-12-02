@@ -26,6 +26,7 @@
    ========================================================================== */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { tier, governor } from "./perf.js";
 
 /* One green for the whole site: --green in css/style.css. */
 export const GREEN = 0x33ff66;
@@ -368,12 +369,18 @@ function boot(canvas) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, k) => a + (b - a) * k;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  /* quality: a guess before the context exists (antialias can only be chosen once), refined with the GPU name after */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier() !== "low", alpha: true, powerPreference: "high-performance" });
+  const TIER = tier(renderer.getContext());
+  const DPR_CAP = TIER === "low" ? 1.25 : 2;
+  /* pixel budget, same rule as the other scenes: never more than about 1.1 megapixels, whatever the screen */
+  const gov = governor({ onScale: () => resize() });
+  const pixelRatio = (w, h) => Math.max(0.5, Math.min(window.devicePixelRatio || 1, DPR_CAP, Math.sqrt(1100000 / (w * h))) * gov.scale);
+  renderer.setPixelRatio(pixelRatio(canvas.clientWidth || 640, canvas.clientHeight || 640));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = TIER !== "low";
+  renderer.shadowMap.type = TIER === "high" ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -483,6 +490,7 @@ function boot(canvas) {
   function resize() {
     const host = canvas.parentElement, w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(pixelRatio(w, h));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -495,17 +503,19 @@ function boot(canvas) {
   }
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas.parentElement);
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", () => setTimeout(resize, 250));
   resize();
 
   /* ---------- loop ---------- */
-  let visible = true, running = false, last = performance.now(), time = 0;
+  let visible = true, running = false, lost = false, last = performance.now(), time = 0;
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; kick(); }).observe(canvas);
   document.addEventListener("visibilitychange", kick);
-  function kick() { if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function kick() { if (!running && visible && !lost && !document.hidden) { running = true; last = performance.now(); gov.reset(); requestAnimationFrame(frame); } }
   const cGreen = new THREE.Color(GREEN), cRed = new THREE.Color(RED), cInk = new THREE.Color(0xf2f2ee);
 
   function frame(now) {
-    if (!visible || document.hidden) { running = false; return; }
+    if (!visible || lost || document.hidden) { running = false; return; }
+    gov.sample(now - last);                                                              // slow for a while: render fewer pixels
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; time += dt;   // never negative: a negative step makes the easing below diverge
     const ease = REDUCED ? 1 : 1 - Math.pow(0.0015, dt);
     const easeSoft = REDUCED ? 1 : 1 - Math.pow(0.02, dt);
@@ -563,8 +573,10 @@ function boot(canvas) {
     requestAnimationFrame(frame);
   }
 
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); document.documentElement.classList.remove("has-webgl"); });
-  canvas.addEventListener("webglcontextrestored", () => { document.documentElement.classList.add("has-webgl"); kick(); });
+  /* Safari drops WebGL contexts under memory pressure. While it is gone the static SVG fallback shows
+     (html.has-webgl is what hides it); if the browser hands the context back, the 3D returns. */
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; document.documentElement.classList.remove("has-webgl"); });
+  canvas.addEventListener("webglcontextrestored", () => { lost = false; document.documentElement.classList.add("has-webgl"); resize(); kick(); });
 
   window.KJDevice = { setStory, setColourway, setUnit, createDevice, drawDeviceScreen };
   document.documentElement.classList.add("has-webgl");
