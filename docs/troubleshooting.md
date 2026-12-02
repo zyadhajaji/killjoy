@@ -17,6 +17,9 @@ sc query KilljoyAgent
 sc start KilljoyAgent
 ```
 
+The paths and commands on this page are for Windows. On a Mac the same advice applies with the
+locations and commands in [macOS](#macos).
+
 ## Quick index
 
 - [The app shows OFFLINE](#the-app-shows-offline)
@@ -29,6 +32,7 @@ sc start KilljoyAgent
 - [Positions were or were not closed](#positions-were-or-were-not-closed)
 - [Cannot seal rules](#cannot-seal-rules)
 - [SmartScreen and Smart App Control](#smartscreen-and-smart-app-control)
+- [macOS](#macos)
 
 ## The app shows OFFLINE
 
@@ -198,3 +202,51 @@ be signed. A build you compile yourself is not.
 - Antivirus products can flag software that closes other programs and edits the hosts file. The agent
   behaves like that by design, so an exclusion for `C:\Program Files\Killjoy` may be needed if your
   product removes it.
+
+## macOS
+
+| What | Where |
+|---|---|
+| Service name | `com.killjoy.agent` (launchd, `/Library/LaunchDaemons/com.killjoy.agent.plist`) |
+| Config and bridge token | `/Library/Application Support/Killjoy/killjoy.toml` |
+| Agent log | `/Library/Logs/Killjoy/agent.log` |
+| Lock state | `/Library/Application Support/Killjoy/state.json` |
+| Site block | `/etc/hosts`, between the `KILLJOY BLOCK` marker lines |
+| Quick health check | `curl http://127.0.0.1:47600/v1/state` |
+
+Service commands (Terminal):
+
+```bash
+sudo launchctl print system/com.killjoy.agent | head -20      # is it loaded and running?
+sudo launchctl kickstart -k system/com.killjoy.agent          # restart it (after editing killjoy.toml)
+"/Library/Application Support/Killjoy/bin/killjoy-agent" check --config "/Library/Application Support/Killjoy/killjoy.toml"
+tail -n 50 /Library/Logs/Killjoy/agent.log
+```
+
+**macOS won't open KILLJOY.pkg.** If macOS says it can't verify the developer, right-click (or
+Control-click) the file and choose **Open**. On macOS 15 or later, open **System Settings, Privacy &
+Security**, scroll to the message about KILLJOY.pkg and click **Open Anyway**.
+
+**The installer says the installation failed.** The last step of the installer starts the lock service
+and waits for it to answer. Run the installer again. If it fails again, look at
+`/Library/Logs/Killjoy/agent.log` and at the end of `/var/log/install.log`, and check that nothing else
+is using port 47600.
+
+**The app shows OFFLINE.** Check that the service is loaded with the `launchctl print` command above. If
+it says the service could not be found, KILLJOY was switched off under **System Settings, General,
+Login Items** (the "Allow in the Background" list). Switch it back on, or run the installer again.
+
+**A trading app is not closed while locked.** Add its name to `blocklist.processes` in `killjoy.toml`
+and restart the service. Use the app's name as shown in Applications, without `.app` (for example
+`"MetaTrader 5"`). Every process inside that app is matched. Windows programs running under Wine or
+CrossOver are matched by their `.exe` name.
+
+**A site still loads while locked.** Browsers with secure DNS (DNS over HTTPS) or iCloud Private Relay
+can bypass `/etc/hosts`. Turn those off for the block to apply, and close tabs that were already open.
+
+**MT5 is not reporting.** See [mt5-setup.md](mt5-setup.md#macos). The agent looks for MetaTrader's
+`Common/Files` folder inside each user's `~/Library/Application Support`. For another location set
+`mt5_common_dirs` in `[bridge]`.
+
+**Uninstall.** `sudo "/Library/Application Support/Killjoy/uninstall.sh"`. It refuses while a rule lock
+is running, the same as on Windows.

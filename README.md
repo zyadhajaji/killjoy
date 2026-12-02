@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/zyadhajaji/killjoy/actions/workflows/ci.yml/badge.svg)](https://github.com/zyadhajaji/killjoy/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyadhajaji/killjoy)](https://github.com/zyadhajaji/killjoy/releases)
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-0078D6)
 ![Rust](https://img.shields.io/badge/agent-Rust-orange)
 ![Tauri](https://img.shields.io/badge/app-Tauri%202-24C8DB)
 ![MCP](https://img.shields.io/badge/MCP-server-black)
@@ -42,15 +42,21 @@ stricter. They can never make them looser.
 
 ## Quick start
 
-**Desktop app (Windows)**
+**Desktop app (Windows and macOS)**
 
-1. Install. This registers the agent service, generates a bridge token and locks down the data folder.
+1. Install. This registers the lock service, generates a bridge token and locks down the data folder.
 2. **Rules:** turn on your rules, pick values, then **Seal my rules**.
 3. **Connect:** attach the MetaTrader 5 bridge with the token shown on the Connect screen.
 4. **Today:** see whether trading is OPEN or LOCKED, P&L against your max loss, trades left and your discipline score.
 
 If a rule breaks, the lock screen opens and your trading apps close until the countdown reaches the reset.
-Download the Windows installer: [**KILLJOY-Setup.exe**](https://github.com/zyadhajaji/killjoy/releases/latest/download/KILLJOY-Setup.exe) (Windows 10 and 11).
+| | Download | Requirements |
+|---|---|---|
+| Windows | [**KILLJOY-Setup.exe**](https://github.com/zyadhajaji/killjoy/releases/latest/download/KILLJOY-Setup.exe) | Windows 10 and 11 |
+| macOS | [**KILLJOY.pkg**](https://github.com/zyadhajaji/killjoy/releases/latest/download/KILLJOY.pkg) | macOS 10.15 or later, Apple silicon and Intel |
+
+Run the installer and open **KILLJOY Free**. Details, file locations and uninstalling are in
+[docs/installation.md](docs/installation.md).
 
 **AI agent (MCP)**
 
@@ -135,8 +141,8 @@ Loopback only. Read endpoints are open on loopback. Writes carry the bridge toke
 ```mermaid
 flowchart LR
   MT5["MetaTrader 5<br/>KilljoyBridge EA"] -->|"account stats<br/>(files or HTTP)"| AGENT
-  subgraph PC["Your Windows PC"]
-    AGENT["killjoy-agent<br/>Windows service<br/>rules, lock, stats"]
+  subgraph PC["Your PC or Mac"]
+    AGENT["killjoy-agent<br/>background service<br/>rules, lock, stats"]
     APP["KILLJOY app<br/>Tauri window, tray,<br/>lock screen"]
     MCP["killjoy-mcp<br/>MCP server"]
     AGENT <-->|"HTTP 127.0.0.1:47600"| APP
@@ -200,7 +206,7 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 | Path | What | Stack |
 |---|---|---|
-| [`software/desktop-agent`](software/desktop-agent) | The lock service: rules engine, rulebook sealing, lock state machine, tracker, encrypted storage, export (CSV / XLSX / JSON) | Rust, Windows service |
+| [`software/desktop-agent`](software/desktop-agent) | The lock service: rules engine, rulebook sealing, lock state machine, tracker, encrypted storage, export (CSV / XLSX / JSON) | Rust. Windows service, macOS LaunchDaemon |
 | [`software/app`](software/app) | The window: rule setup, today's status, history, platform connection, lock screen, tray icon | Tauri 2, plain HTML/CSS/JS |
 | [`software/mt5-ea`](software/mt5-ea) | MetaTrader 5 bridge: reports trades and P&L, and enforces trade rules inside MT5 | MQL5 |
 | [`mcp`](mcp) | MCP server that puts sealed rules on AI trading agents, plus a journal | Node.js |
@@ -213,6 +219,7 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 | [Architecture](docs/architecture.md) | Components, enforcement loop, lock states, storage |
 | [Rules reference](docs/rules.md) | Every rule, tighten vs loosen, escalation, templates |
 | [Desktop app](docs/desktop-app.md) | Every screen, step by step |
+| [Installation](docs/installation.md) | Windows and macOS installers, file locations, updating, uninstalling |
 | [MetaTrader 5 setup](docs/mt5-setup.md) | Install the bridge, what it reports and enforces |
 | [Local HTTP API](docs/api.md) | Endpoints, auth, request and response examples |
 | [MCP for AI agents](docs/mcp.md) | Client setup, tools, the recommended agent loop |
@@ -230,25 +237,27 @@ cargo build --release --features free
 # app UI without building anything (fake agent)
 cd software/app && node dev-server.mjs --mock          # --mock=locked | sealed | draft | empty
 
-# app (Windows, needs WebView2)
+# app (Windows needs WebView2; on macOS add: --bundles app)
 cd software/app/src-tauri && cargo tauri build
 
 # MCP server
 cd mcp && npm install && npm test
 ```
 
-Windows releases are built by [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml).
-The [latest release](https://github.com/zyadhajaji/killjoy/releases/latest) has the desktop installer
-(`KILLJOY-Setup.exe`), the MCP server package (`killjoy-mcp.tgz`) and the examples (`examples.zip`).
+Windows releases are built by [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml),
+macOS releases by [`.github/workflows/mac-release.yml`](.github/workflows/mac-release.yml). Both install the
+result on the runner and check that the lock service answers before uploading.
+The [latest release](https://github.com/zyadhajaji/killjoy/releases/latest) has the desktop installers
+(`KILLJOY-Setup.exe` for Windows, `KILLJOY.pkg` for macOS), the MCP server package (`killjoy-mcp.tgz`) and the examples (`examples.zip`).
 
 ## Roadmap
 
 Planned, not yet available. Full list in [ROADMAP.md](ROADMAP.md).
 
-- [x] Rust Windows lock service, Tauri app, MetaTrader 5 bridge, local HTTP API
+- [x] Rust lock service, Tauri app, MetaTrader 5 bridge, local HTTP API
+- [x] macOS lock service, app and installer
 - [x] MCP server with sealed rules, kill switch and journal
 - [ ] Signed Windows installer
-- [ ] macOS agent
 - [ ] More platform bridges, such as cTrader and NinjaTrader
 - [ ] npm package for the MCP server
 
@@ -292,8 +301,9 @@ If the desktop app is installed and has locked the PC, agents are blocked too.
 <details>
 <summary>Which platforms are supported?</summary>
 
-The lock service and app are for Windows. The bridge is for MetaTrader 5. The MCP server needs
-Node.js 18 or newer. macOS and more bridges are on the [roadmap](ROADMAP.md).
+The lock service and app run on Windows 10 and 11 and on macOS 10.15 or later (Apple silicon and
+Intel). The bridge is for MetaTrader 5. The MCP server needs Node.js 18 or newer. More bridges are on
+the [roadmap](ROADMAP.md).
 </details>
 
 ## Feedback

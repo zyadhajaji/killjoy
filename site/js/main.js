@@ -376,7 +376,7 @@
       { id: "reopen", label: "Close and reopen MT5", no: "CLOSED.",
         say: "It opened for a second. Then the service closed it again." },
       { id: "taskkill", label: "Kill KILLJOY in Task Manager", no: "STILL LOCKED.",
-        say: "The app is only a window. The lock runs in a Windows service, and that restarts itself if killed." },
+        say: "The app is only a window. The lock runs in a background service, and that restarts itself if killed." },
       { id: "hosts", label: "Edit the hosts file", no: "PUT BACK.",
         say: "Delete the block and it is written back in." },
       { id: "uninstall", label: "Uninstall it", no: "REFUSED.",

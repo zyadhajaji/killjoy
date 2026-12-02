@@ -138,6 +138,6 @@ jobs:
           mkdir rel
           gh release download "$TAG" -D rel
           rm -f rel/SHA256SUMS.txt
-          (cd rel && shasum -a 256 * > ../SHA256SUMS.txt)
+          (cd rel && shasum -a 256 -b * > ../SHA256SUMS.txt)
           cat SHA256SUMS.txt
           gh release upload "$TAG" SHA256SUMS.txt --clobber

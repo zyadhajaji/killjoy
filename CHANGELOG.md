@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.1 - macOS
+
+### Added
+- **macOS installer** (`KILLJOY.pkg`, Apple silicon and Intel, macOS 10.15 or later): the desktop app
+  plus the lock service, which runs as a launchd service and starts at boot.
+- The lock service on macOS closes trading apps by app name (MetaTrader 5, cTrader, TradingView and
+  others), blocks trading sites through `/etc/hosts`, and finds the MetaTrader 5 bridge files by
+  itself.
+- Installation guide for both platforms: [docs/installation.md](docs/installation.md).
+
 ## v0.1.0 - 2026-12-02
 
 First public release.

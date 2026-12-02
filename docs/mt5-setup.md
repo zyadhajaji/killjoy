@@ -12,8 +12,11 @@ password.
 - The KILLJOY app is installed and the agent service is running. Installation creates a random bridge
   token and stores it in `C:\ProgramData\Killjoy\killjoy.toml` under `[bridge] token`. The app shows it
   on the **Connect** screen with a **Copy** button.
-- MetaTrader 5 desktop (Windows). The bridge reads the whole account, so trades placed from a phone or
-  another chart are counted too.
+- MetaTrader 5 desktop, on Windows or on a Mac. The bridge reads the whole account, so trades placed
+  from a phone or another chart are counted too.
+
+The steps below are written for Windows. On a Mac the EA and its inputs are the same; the folders are
+different. See [macOS](#macos).
 
 ## Install the bridge
 
@@ -31,6 +34,45 @@ password.
 The EA shows a status line in the corner of the chart. `KILLJOY: armed` means it is running and
 unlocked. `KILLJOY: LOCKED` followed by the reasons means the agent has locked. `KILLJOY: desktop
 agent not reachable` means it has lost contact with the agent.
+
+## macOS
+
+MetaTrader 5 for Mac runs the same terminal and the same MQL5 programs as on Windows, so
+`KilljoyBridge` works unchanged. Only the folders differ, because the Mac app keeps its Windows-style
+files inside your Library.
+
+- On a Mac the bridge token is in `/Library/Application Support/Killjoy/killjoy.toml`. The app shows it
+  on the **Connect** screen, as on Windows.
+- The MetaTrader 5 data folder is
+  `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5`.
+
+Install the bridge:
+
+1. On the **Connect** screen click **Show KilljoyBridge.mq5**. Finder opens on the file.
+2. In Finder press **Shift-Command-G**, paste the path below and press Return:
+
+   ```
+   ~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/Program Files/MetaTrader 5/MQL5/Experts
+   ```
+
+3. Copy `KilljoyBridge.mq5` into that folder.
+4. In MetaTrader 5 open MetaEditor (F4), open the file and compile it (F7). Then continue with steps 4
+   to 6 of [Install the bridge](#install-the-bridge): enable **Algo Trading**, drag the EA onto one
+   chart and paste the token into `InpToken`.
+
+Transport on a Mac:
+
+- **File transport (default).** The shared folder is
+  `~/Library/Application Support/net.metaquotes.wine.metatrader5/drive_c/users/<name>/AppData/Roaming/MetaQuotes/Terminal/Common/Files`.
+  The agent finds it by itself: it scans every user's `~/Library/Application Support` (and CrossOver
+  bottles) for a MetaTrader `Common/Files` folder. If your terminal lives somewhere else, set
+  `mt5_common_dirs` in the `[bridge]` section of `killjoy.toml` and restart the service.
+- **HTTP transport.** Works the same as on Windows: allow `http://127.0.0.1:47600` under **Tools,
+  Options, Expert Advisors** and set `InpUseHttp` to `true`. The agent listens on `127.0.0.1:47600` on
+  the Mac itself, which the terminal reaches directly.
+
+While locked, the agent closes the whole MetaTrader 5 app. With `require_mt5_bridge = true`,
+MetaTrader 5 running without a reporting bridge is closed after `bridge_grace_s` seconds, as on Windows.
 
 ## Inputs
 
