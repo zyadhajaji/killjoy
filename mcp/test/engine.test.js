@@ -71,6 +71,12 @@ test("compare: tighter applies, looser is reported", () => {
   assert.equal(merged.max_daily_loss, 100);
 });
 
+test("R:R exactly at the minimum passes; one order = one check", () => {
+  assert.equal(checkTrade(R({ min_reward_risk: 1.5 }), [], order({ entry: 1.1, stop_loss: 1.098, take_profit: 1.103 }), NOW).decision, "allowed");
+  const two = [ev("check", { allowed: true }, 0.2), ev("open", { id: "a" }, 0.2), ev("check", { allowed: true }, 0.1), ev("open", { id: "b" }, 0.1)];
+  assert.equal(checkTrade(R({ max_orders_per_minute: 3 }), two, order(), NOW).decision, "allowed");
+});
+
 test("validate rejects junk", () => {
   assert.ok(validate({ ...blankRules(), max_daily_loss: -1 }).length);
   assert.ok(validate({ ...blankRules(), bogus: 1 }).length);

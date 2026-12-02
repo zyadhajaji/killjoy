@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // KILLJOY MCP server: sealed risk rules for AI trading agents + a discipline journal.
 //
-//   npx killjoy-mcp                       stdio MCP server (what Claude, Cursor, etc. launch)
-//   npx killjoy-mcp rules                 show the rulebook
-//   npx killjoy-mcp rules set rules.json  seal / change the rules (human only, 24 h to loosen)
-//   npx killjoy-mcp rules cancel          drop a queued loosening
-//   npx killjoy-mcp rules example         print an example rules.json
+//   node src/index.js                     stdio MCP server (what Claude, Cursor, etc. launch)
+//   node src/index.js rules                 show the rulebook
+//   node src/index.js rules set rules.json  seal / change the rules (human only, 24 h to loosen)
+//   node src/index.js rules cancel          drop a queued loosening
+//   node src/index.js rules example         print an example rules.json
 import fs from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -74,7 +74,7 @@ server.registerTool("killjoy_check_trade", {
   inputSchema: orderShape,
 }, async (order) => {
   const { st, rules, journal } = current();
-  if (!st.sealed) return json({ decision: "blocked", reasons: [{ rule: "no_rulebook", detail: "No rules sealed yet. A human runs: npx killjoy-mcp rules set rules.json" }] });
+  if (!st.sealed) return json({ decision: "blocked", reasons: [{ rule: "no_rulebook", detail: "No rules sealed yet. A human runs: node mcp/src/index.js rules set rules.json" }] });
   const ext = await desktopLock();
   const res = checkTrade(rules, journal, order, new Date(), ext);
   appendJournal({ type: "check", symbol: order.symbol, side: order.side, risk: order.risk, allowed: res.decision === "allowed", decision: res.decision, rules: res.reasons.map((r) => r.rule) }, new Date(), rules);

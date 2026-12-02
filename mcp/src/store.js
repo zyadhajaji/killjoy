@@ -47,7 +47,7 @@ export function submitRules(proposed, who, now = new Date()) {
   if (errs.length) return { ok: false, error: "invalid_rules", detail: errs };
 
   if (!st.sealed) {
-    if (who !== "human") return { ok: false, error: "not_sealed", detail: "No rulebook yet. The human seals the first one: npx killjoy-mcp rules set <file.json>" };
+    if (who !== "human") return { ok: false, error: "not_sealed", detail: "No rulebook yet. The human seals the first one: node mcp/src/index.js rules set <file.json>" };
     st.sealed = { rules: next, hash: hashOf(next), sealed_at: now.toISOString() };
     saveStore(st);
     appendJournal({ type: "rules", what: "sealed", hash: st.sealed.hash, by: who }, now, next);

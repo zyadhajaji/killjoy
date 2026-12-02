@@ -135,7 +135,9 @@ export function dayState(journal, rules, now) {
   for (let i = closed.length - 1; i >= 0 && closed[i].pnl < 0; i--) streak++;
   const lastLoss = [...closed].reverse().find((e) => e.pnl < 0);
   const minuteAgo = now.getTime() - 60000;
-  const recentOrders = t.filter((e) => (e.type === "open" || e.type === "check") && e.ts >= minuteAgo && e.allowed !== false).length;
+  // Every order attempt is one check, allowed or not (a fill is the same order, not a second one).
+  // Blocked attempts count too: an agent retrying a refused order is exactly the loop to brake.
+  const recentOrders = t.filter((e) => e.type === "check" && e.ts >= minuteAgo).length;
   const kill = t.find((e) => e.type === "kill_switch");
   return { day: today, realised, trades: opened.length, open, streak, lastLoss, recentOrders, kill, openRisk: open.reduce((a, e) => a + (e.risk || 0), 0) };
 }
@@ -189,7 +191,7 @@ export function checkTrade(rules, journal, order, now = new Date(), external = n
   if (rules.min_reward_risk > 0) {
     const rr = rewardRisk(order);
     if (rr == null) no("min_reward_risk", "Needs entry, stop loss and take profit to check reward:risk.");
-    else if (rr < rules.min_reward_risk) no("min_reward_risk", `Reward:risk ${rr.toFixed(2)}, the minimum is ${rules.min_reward_risk}.`);
+    else if (rr < rules.min_reward_risk - 1e-9) no("min_reward_risk", `Reward:risk ${rr.toFixed(2)}, the minimum is ${rules.min_reward_risk}.`);
   }
   if (rules.no_averaging_down) {
     const loser = s.open.find((p) => p.symbol === sym && p.side === order.side && Number.isFinite(p.entry) && Number.isFinite(order.entry) &&
@@ -234,7 +236,7 @@ export function stats(journal, rules, now = new Date(), days = 30) {
   const closes = j.filter((e) => e.type === "close");
   const trades = closes.map((c) => ({ ...opens.get(c.id), ...c, broke: (c.broke || []).concat((opens.get(c.id) || {}).broke || []) }));
   const ok = trades.filter((t) => !t.broke.length), bad = trades.filter((t) => t.broke.length);
-  const blocked = j.filter((e) => e.type === "check" && e.allowed === false);
+  const blocked = j.filter((e) => e.type === "check" && (e.decision ? e.decision === "blocked" : e.allowed === false));
   const bucket = (v) => ({ trades: v.length, pnl: round(v.reduce((a, t) => a + (t.pnl || 0), 0)), win_pct: v.length ? round((v.filter((t) => t.pnl > 0).length / v.length) * 100) : null });
   const byRule = {};
   for (const t of bad) for (const r of t.broke) { byRule[r] ??= { rule: r, label: label(r), trades: 0, pnl: 0 }; byRule[r].trades++; byRule[r].pnl = round(byRule[r].pnl + (t.pnl || 0)); }
