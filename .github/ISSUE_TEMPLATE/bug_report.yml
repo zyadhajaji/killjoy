@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop agent (Windows service)
+        - Desktop app (Tauri)
+        - Lock screen
+        - MT5 bridge / EA
+        - Local HTTP API
+        - killjoy-mcp
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: App or agent version, or the git commit. For killjoy-mcp, run node src/index.js --version.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS and build, Node version for killjoy-mcp, MT5 build for the EA.
+      placeholder: Windows 11 23H2, free edition
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include error text and relevant log lines. Remove your bridge token and any account numbers first.
+    validations:
+      required: true
