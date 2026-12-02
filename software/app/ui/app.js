@@ -298,7 +298,7 @@
       top.innerHTML = "<span><span class=\"card__t\">" + R.t + "</span><p class=\"card__d\">" + R.d + "</p>" + (blocked ? "<p class=\"card__tag\">3 OF 3 USED. TURN ONE OFF FIRST.</p>" : "") + "</span><span class=\"sw\" aria-hidden=\"true\"></span>";
       top.addEventListener("click", function () {
         if (on) unset(R, rb);
-        else if (blocked) { toast("Free has " + MAX_RULES + " rules. Turn one off, or get the box for all 16."); return; }
+        else if (blocked) { toast("Free has " + MAX_RULES + " rules. Turn one off first. The full edition has all 16."); return; }
         else R.set(rb, R.hours ? R.get(rb) : R.flag ? 1 : (R.get(rb) || R.opts[1] || R.opts[0]));
         drawCards();
       });
