@@ -239,7 +239,8 @@ cd mcp && npm install && npm test
 
 Windows releases are built by [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml)
 and code-signed before publishing. [Releases](https://github.com/zyadhajaji/killjoy/releases) has the MCP server
-package today. The signed Windows installer for the desktop app is next on the [roadmap](ROADMAP.md).
+package and the [desktop app beta installer](https://github.com/zyadhajaji/killjoy/releases/tag/free-v0.1.1-beta)
+(unsigned for now; the code-signed installer is next on the [roadmap](ROADMAP.md)).
 
 ## Roadmap
 
