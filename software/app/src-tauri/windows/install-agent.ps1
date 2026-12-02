@@ -52,10 +52,18 @@ icacls $dataDir /inheritance:r /grant 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI
 if ($LASTEXITCODE -ne 0) { Write-Error 'Config check failed; service not installed.'; exit 1 }
 
 if (-not (Get-Service $name -ErrorAction SilentlyContinue)) {
-    sc.exe create $name binPath= "`"$exe`" service --config `"$cfg`"" start= auto obj= LocalSystem DisplayName= 'KILLJOY Free' | Out-Null
-    sc.exe description $name 'KILLJOY Free: closes your trading apps and sites when you break one of your sealed rules.' | Out-Null
+    # New-Service takes the path as one string. (sc.exe create via PowerShell 5.1 loses the embedded
+    # quotes around a path with spaces, and the service silently never gets created.)
+    New-Service -Name $name -DisplayName 'KILLJOY Free' -StartupType Automatic `
+        -BinaryPathName "`"$exe`" service --config `"$cfg`"" `
+        -Description 'KILLJOY Free: closes your trading apps and sites when you break one of your sealed rules.' | Out-Null
 }
-sc.exe failure $name reset= 0 actions= restart/1000/restart/1000/restart/1000 | Out-Null
-sc.exe failureflag $name 1 | Out-Null
-sc.exe start $name | Out-Null
+if (-not (Get-Service $name -ErrorAction SilentlyContinue)) { Write-Error 'Could not register the KilljoyAgent service.'; exit 3 }
+# Restart 1 s after any crash or kill, forever.
+& sc.exe failure $name reset= 0 actions= restart/1000/restart/1000/restart/1000 | Out-Null
+& sc.exe failureflag $name 1 | Out-Null
+Start-Service $name
+$svc = Get-Service $name
+for ($i = 0; $i -lt 20 -and $svc.Status -ne 'Running'; $i++) { Start-Sleep -Milliseconds 250; $svc.Refresh() }
+if ($svc.Status -ne 'Running') { Write-Error "KilljoyAgent did not start (status: $($svc.Status))."; exit 4 }
 exit 0
