@@ -112,7 +112,22 @@ jobs:
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
           $svc = $null
           for ($i = 0; $i -lt 30 -and -not ($svc -and $svc.Status -eq 'Running'); $i++) { Start-Sleep 1; $svc = Get-Service KilljoyAgent -ErrorAction SilentlyContinue }
-          if (-not $svc -or $svc.Status -ne 'Running') { Get-ChildItem 'C:\Program Files\KILLJOY Free' -Recurse -ErrorAction SilentlyContinue | Select-Object FullName; throw 'KilljoyAgent service is not running after install' }
+          if (-not $svc -or $svc.Status -ne 'Running') {
+            Write-Host "--- service: $($svc.Status)"
+            $dir = Get-ChildItem 'C:\Program Files' -Directory | Where-Object Name -match 'KILLJOY' | Select-Object -First 1
+            Write-Host "--- install dir: $($dir.FullName)"
+            if ($dir) { Get-ChildItem $dir.FullName -Recurse | ForEach-Object { Write-Host $_.FullName } }
+            Get-ChildItem 'C:\ProgramData\Killjoy' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "data: $($_.Name)" }
+            Get-Content 'C:\ProgramData\Killjoy\agent.log' -ErrorAction SilentlyContinue | Select-Object -Last 30
+            if ($dir) {
+              Write-Host '--- running install-agent.ps1 by hand'
+              powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$($dir.FullName)\agent\install-agent.ps1" -Source "$($dir.FullName)\agent" 2>&1 | ForEach-Object { Write-Host $_ }
+              Write-Host "exit: $LASTEXITCODE"
+              Start-Sleep 3; Write-Host "service now: $((Get-Service KilljoyAgent -ErrorAction SilentlyContinue).Status)"
+              Get-Content 'C:\ProgramData\Killjoy\agent.log' -ErrorAction SilentlyContinue | Select-Object -Last 30
+            }
+            throw 'KilljoyAgent service is not running after install'
+          }
           $state = $null
           for ($i = 0; $i -lt 20 -and -not $state; $i++) { Start-Sleep 1; try { $state = Invoke-RestMethod http://127.0.0.1:47600/v1/state } catch {} }
           if (-not $state) { Get-Content 'C:\ProgramData\Killjoy\agent.log' -ErrorAction SilentlyContinue | Select-Object -Last 30; throw 'agent API not answering' }
