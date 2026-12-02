@@ -9,7 +9,7 @@
   var TAURI = window.__TAURI__ && window.__TAURI__.core;
   var $ = function (id) { return document.getElementById(id); };
   var MAX_RULES = 3;
-  var SITE = "https://killjoy.example";
+  var SITE = "https://killjoy-iota.vercel.app";
 
   /* ---------------- agent access ---------------- */
   function api(method, path, body) {

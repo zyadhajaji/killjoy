@@ -9,7 +9,7 @@ You know your rules. You break them anyway. **KILLJOY won't let you.**
 A desk box, a desktop app and an AI-agent guardrail that lock your trading
 the moment you break a rule you sealed while you were calm.
 
-**[Website](https://killjoy.example)** · **[Free desktop app](#killjoy-free-desktop)** · **[MCP for AI agents](mcp/)** · **[Batch 001: 50 numbered units](https://killjoy.example/#offer)**
+**[Website](https://killjoy-iota.vercel.app)** · **[Free desktop app](#killjoy-free-desktop)** · **[MCP for AI agents](mcp/)** · **[Batch 001: 50 numbered units](https://killjoy-iota.vercel.app/#offer)**
 
 </div>
 
@@ -53,7 +53,7 @@ KILLJOY is the stop you can't move:
 - Today's P&L, trades left, losses in a row, discipline score, 7-day history
 
 **Download:** the signed Windows installer will appear in [Releases](../../releases).
-Want it the day it's out? Get on the list at the [website](https://killjoy.example/app.html).
+Want it the day it's out? Get on the list at the [website](https://killjoy-iota.vercel.app/app.html).
 
 ## killjoy-mcp: rules for your AI trading agents
 
