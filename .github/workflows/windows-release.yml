@@ -60,7 +60,7 @@ jobs:
           New-Item -ItemType Directory out | Out-Null
           Copy-Item software/desktop-agent/target/release/killjoy-agent.exe out/
           Copy-Item software/app/src-tauri/target/release/killjoy-app.exe out/
-          gh release view $env:TAG 2>$null; if ($LASTEXITCODE -ne 0) { gh release create $env:TAG --draft --title "KILLJOY Free $env:TAG" --notes "Draft. Sign before publishing." }
+          gh release view $env:TAG 2>$null; if ($LASTEXITCODE -ne 0) { gh release create $env:TAG --draft --title "KILLJOY $env:TAG" --notes "KILLJOY $env:TAG for Windows: the lock service (killjoy-agent.exe) and the desktop app (killjoy-app.exe). The installer, KILLJOY-Setup.exe, follows." }
           gh release upload $env:TAG out/killjoy-agent.exe out/killjoy-app.exe --clobber
 
       - name: Get the signed exes back
