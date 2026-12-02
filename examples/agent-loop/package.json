@@ -1,0 +1,14 @@
+{
+  "name": "killjoy-agent-loop-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Example trading agent loop that asks killjoy-mcp before every order.",
+  "scripts": {
+    "start": "node agent-loop.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}

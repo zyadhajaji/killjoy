@@ -1,0 +1,18 @@
+{
+  "max_daily_loss": 100,
+  "max_trades_per_day": 3,
+  "max_consecutive_losses": 2,
+  "daily_profit_target": 150,
+  "trading_hours": { "start": "08:00", "end": "16:30", "days": ["mon", "tue", "wed", "thu", "fri"] },
+  "max_risk_per_trade": 40,
+  "require_stop_loss": true,
+  "min_reward_risk": 1.5,
+  "max_position_lots": 0.5,
+  "max_open_positions": 1,
+  "allowed_symbols": ["EURUSD", "GBPUSD"],
+  "cooldown_after_loss_min": 30,
+  "require_thesis_chars": 80,
+  "max_orders_per_minute": 2,
+  "human_approval_above_risk": 25,
+  "no_averaging_down": true
+}

@@ -1,0 +1,14 @@
+{
+  "max_daily_loss": 150,
+  "max_trades_per_day": 20,
+  "max_consecutive_losses": 4,
+  "trading_hours": { "start": "13:30", "end": "16:00", "days": ["mon", "tue", "wed", "thu", "fri"] },
+  "max_risk_per_trade": 15,
+  "require_stop_loss": true,
+  "min_reward_risk": 1,
+  "max_position_lots": 1,
+  "max_open_positions": 1,
+  "allowed_symbols": ["EURUSD", "NQ"],
+  "cooldown_after_loss_min": 5,
+  "no_averaging_down": true
+}
