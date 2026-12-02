@@ -17,7 +17,7 @@ Closing or killing the app changes nothing: the agent keeps enforcing.
 - the free rule set in the wizard: max daily loss, max trades, losses in a row, trading hours,
   daily profit target, stop loss on every trade
 - tightening applies now, loosening waits for the cooling-off (same code as the full version)
-- weaker than the box on purpose: the unlock is a screen, an admin can stop the service
+- the unlock is on screen (no device signature), and an admin can stop the service
 
 ## Layout
 

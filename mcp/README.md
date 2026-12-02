@@ -66,8 +66,7 @@ blocked too: a lock is a lock.
 ## Honest limits
 
 This is a rule check your agent agrees to call. An agent that ignores it, or code that places
-orders directly, isn't stopped. For a lock you can't get around, use KILLJOY on the desktop or
-the KILLJOY box. Data stays on your machine in `~/.killjoy` (set `KILLJOY_HOME` to change it).
-Nothing is uploaded.
+orders directly, isn't stopped. For a lock that can't be skipped, run the KILLJOY desktop agent,
+which closes trading apps and blocks trading sites at the OS level. Data stays on your machine
+in `~/.killjoy` (set `KILLJOY_HOME` to change it). Nothing is uploaded.
 
-Not financial advice. KILLJOY doesn't tell you what to trade, only when to stop.
